@@ -1,0 +1,14 @@
+{
+  "name": "Empty Throne Room Helper",
+  "version": "1.0.0",
+  "contactEmailAddress": "REPLACE_WITH_DEDICATED_CONTACT_EMAIL",
+  "requiredDependencies": {},
+  "optionalDependencies": {},
+  "requiredPermissions": [],
+  "optionalPermissions": [
+    "chatAccess",
+    "trackingAccess"
+  ],
+  "urls": {},
+  "hasSettingsIcon": true
+}
