@@ -27,9 +27,9 @@ The contact email address for this plugin is `REPLACE_WITH_DEDICATED_CONTACT_EMA
 
 ## Feedback and collaboration
 
-Feedback and bug reports for this plugin should be submitted to the plugin's thread in the RuneScape Plugin Portal Discord (`<REPLACE_WITH_DISCORD_CHANNEL_LINK>`) or via the project's GitHub Issues (`<REPLACE_WITH_GITHUB_REPO_URL>`).
+Feedback and bug reports for this plugin should be submitted to the plugin's thread in the RuneScape Plugin Portal Discord (`<REPLACE_WITH_DISCORD_CHANNEL_LINK>`) or via [GitHub Issues](https://github.com/Arham4/the-empty-throne-room-rs3-plugin/issues).
 
-Anyone wishing to collaborate on this plugin should discuss proposed changes in that Discord channel or open a pull request on GitHub. Contributions must preserve the plugin's strictly read-only, zero-automation, zero-network design.
+Anyone wishing to collaborate on this plugin should discuss proposed changes in that Discord channel or open a pull request on the [GitHub repository](https://github.com/Arham4/the-empty-throne-room-rs3-plugin). Contributions must preserve the plugin's strictly read-only, zero-automation, zero-network design.
 
 ---
 
