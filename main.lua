@@ -114,12 +114,6 @@ local function initialize()
         hud.Refresh()
     end)
 
-    zone.OnEnter(function()
-        detectors.Tick(state.nowSeconds)
-        world_overlay.Sync()
-        hud.Refresh()
-    end)
-
     if Event then
         if Event.Logic and Event.Logic.Subscribe then
             Event.Logic.Subscribe(HOOK_LOGIC, onLogicTick)

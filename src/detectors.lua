@@ -324,7 +324,7 @@ local function tickAgility(now, playerEntity)
         isMoving = #playerEntity.route > 1
     end
 
-    local recentXpActive = ag.lastXpTime > 0 and (now - ag.lastXpTime) <= 4.0
+    local recentXpActive = ag.lastXpTime ~= nil and (now - ag.lastXpTime) <= 4.0
     local onBikeTile = nearestBike ~= nil and nearestDist <= 1 and not isMoving
 
     if recentXpActive and onBikeTile then
@@ -362,7 +362,7 @@ local function tickAgility(now, playerEntity)
     -- 4. Idle & cap checks
     local idleThreshold = tonumber(state.settings.idleThresholdSeconds) or 8
     local inAgilityArea = (state.zone.subArea == "agility") or (state.activeSkill == "agility")
-    if inAgilityArea and not ag.capReached and ag.lastActivityTime > 0 then
+    if inAgilityArea and not ag.capReached and ag.lastActivityTime ~= nil then
         if not ag.isRiding and (now - ag.lastActivityTime) >= idleThreshold then
             ag.isIdle = true
         else
@@ -374,19 +374,23 @@ local function tickAgility(now, playerEntity)
 
     -- 5. Emit state transition events cleanly
     local changed = false
+    local empoweredRotated = false
 
     if ag.empoweredBikeKey ~= prevEmpoweredKey and ag.empoweredBikeKey ~= nil then
         ag.wrongBikeAlerted = false
         changed = true
-        state.Emit("EMPOWERED_BIKE_CHANGED", {
-            key = ag.empoweredBikeKey,
-            label = ag.empoweredBikeLabel,
-            coordGrid = ag.empoweredBikeCoord,
-        })
+        if prevEmpoweredKey ~= nil then
+            empoweredRotated = true
+            state.Emit("EMPOWERED_BIKE_CHANGED", {
+                key = ag.empoweredBikeKey,
+                label = ag.empoweredBikeLabel,
+                coordGrid = ag.empoweredBikeCoord,
+            })
+        end
     end
 
     if ag.isRiding and ag.empoweredBikeCoord ~= nil and not ag.onEmpoweredBike then
-        if not ag.wrongBikeAlerted then
+        if not empoweredRotated and not ag.wrongBikeAlerted then
             ag.wrongBikeAlerted = true
             state.Emit("RIDING_WRONG_BIKE", {
                 currentBikeKey = ag.currentBikeKey,
@@ -562,7 +566,7 @@ local function tickDivination(now)
     -- 4. Idle & cap checks
     local idleThreshold = tonumber(state.settings.idleThresholdSeconds) or 8
     local inDivArea = (state.zone.subArea == "divination") or (state.activeSkill == "divination")
-    if inDivArea and not div.capReached and div.lastActivityTime > 0 then
+    if inDivArea and not div.capReached and div.lastActivityTime ~= nil then
         if (now - div.lastActivityTime) >= idleThreshold then
             div.isIdle = true
         else
@@ -575,10 +579,12 @@ local function tickDivination(now)
     local changed = false
     if div.empoweredColour ~= prevColour and div.empoweredColour ~= nil then
         changed = true
-        state.Emit("EMPOWERED_CRYSTAL_CHANGED", {
-            colour = div.empoweredColour,
-            crateCoord = div.empoweredCrateCoord,
-        })
+        if prevColour ~= nil then
+            state.Emit("EMPOWERED_CRYSTAL_CHANGED", {
+                colour = div.empoweredColour,
+                crateCoord = div.empoweredCrateCoord,
+            })
+        end
     end
 
     if div.isIdle and not prevIdle then
@@ -693,7 +699,7 @@ local function tickMining(now)
     minState.activeRockertunityKeys = newKeys
 
     local idleThreshold = tonumber(state.settings.idleThresholdSeconds) or 8
-    if minState.lastActivityTime > 0 and (now - minState.lastActivityTime) >= idleThreshold then
+    if minState.lastActivityTime ~= nil and (now - minState.lastActivityTime) >= idleThreshold then
         minState.isIdle = true
     else
         minState.isIdle = false
@@ -767,6 +773,13 @@ end
 function detectors.Init()
     rebuildLookupSets()
     lastDiscoveryLogAt = -math.huge
+
+    -- Snapshot initial skill XP baselines if already logged in so the first XP tick counts immediately.
+    if SkillType then
+        state.agility.lastXpValue = readSkillXp(SkillType.AGILITY)
+        state.divination.lastXpValue = readSkillXp(SkillType.DIVINATION)
+        state.mining.lastXpValue = readSkillXp(SkillType.MINING)
+    end
 end
 
 function detectors.Tick(nowSeconds)

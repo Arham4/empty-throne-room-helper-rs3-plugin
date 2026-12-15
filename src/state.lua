@@ -25,7 +25,7 @@ local function makeSkillState()
         varCapXp = nil,
         accruedXp = 0,
         capReached = false,
-        lastXpTime = 0,
+        lastXpTime = nil,
         lastXpValue = nil,
         lastXpDrop = 0,
         isIdle = false,
@@ -77,7 +77,7 @@ local function initData()
     state.agility.currentBikeCoord = nil
     state.agility.onEmpoweredBike = false
     state.agility.wrongBikeAlerted = false
-    state.agility.lastActivityTime = 0
+    state.agility.lastActivityTime = nil
 
     state.divination = makeSkillState()
     state.divination.empoweredColour = nil
@@ -90,13 +90,13 @@ local function initData()
         green = 0,
         orange = 0,
     }
-    state.divination.lastActivityTime = 0
+    state.divination.lastActivityTime = nil
 
     state.mining = makeSkillState()
     state.mining.activeRockertunityCoords = {}
     state.mining.activeRockertunityKeys = {}
     state.mining.onRock = false
-    state.mining.lastActivityTime = 0
+    state.mining.lastActivityTime = nil
 
     state.letters = makeLettersState()
     state.lettersCollapsed = false
