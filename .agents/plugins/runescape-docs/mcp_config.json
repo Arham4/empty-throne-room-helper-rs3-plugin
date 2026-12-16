@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "runescape-docs": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-v",
+        "rs-docs-cache:/data/cache",
+        "runescape-developer-docs-mcp"
+      ]
+    }
+  }
+}

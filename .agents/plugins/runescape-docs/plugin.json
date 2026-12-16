@@ -1,0 +1,6 @@
+{
+  "name": "runescape-docs",
+  "displayName": "RuneScape Developer Docs",
+  "description": "Search and read official RuneScape 3 developer documentation via the runescape-developer-docs MCP server.",
+  "repository": "https://github.com/Arham4/runescape-developer-docs-mcp"
+}

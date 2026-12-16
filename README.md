@@ -27,7 +27,7 @@ This plugin performs **no** gameplay automation, input simulation, hidden-state 
 No permissions are required (`requiredPermissions: []`). Optional permissions:
 
 - `chatAccess`: Reads local system chat inside The Empty Throne Room for 800,000 XP cap notices.
-- `trackingAccess`: Scopes saved preferences/baselines in `PersistentDB` per character (`Player.GetTrackingID()`).
+- `trackingAccess`: Scopes local cap completion and fallback progress in `PersistentDB` per character (`Player.GetTrackingID()`).
 
 ## Development & Beta Testing
 
@@ -42,7 +42,7 @@ No permissions are required (`requiredPermissions: []`). Optional permissions:
    pon empty-throne-room
    ```
 3. Use `prl empty-throne-room` to hot-reload after edits and `poff empty-throne-room` to disable.
-4. When packaging a release zip for mod.io, include only `plugin.json`, `main.lua`, `resources/`, and `src/` (exclude `.git`, `.gitignore`, `README.md`, and `MODIO_DESCRIPTION.md`).
+4. When packaging a release zip for mod.io, include only `plugin.json`, `main.lua`, `resources/`, and `src/` directly at the top level of the zip (exclude `.git`, `.gitignore`, `.agents/`, `README.md`, and `MODIO_DESCRIPTION.md`).
 
 ## Project Structure
 
