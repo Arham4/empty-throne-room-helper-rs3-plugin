@@ -1,6 +1,6 @@
 # Empty Throne Room Helper — Mod.io Listing Description
 
-> Copy the **Listing Summary** and **Description** sections below into your mod.io plugin listing after replacing the placeholder email address (matching `contactEmailAddress` in `plugin.json`) and feedback channel URL.
+> Rich HTML version for Mod.io's TinyMCE editor is generated in your scratch folder (`modio_description.html`). Keep the **Summary** below for the Mod.io Summary field.
 
 ## Mod.io Listing Metadata (Do Not Paste Into Description Body)
 
@@ -8,68 +8,70 @@
   `Empty Throne Room Helper`
 - **Summary (10–150 ASCII chars; do not repeat name or start with "This plugin..."):**
   `3D highlights, audio alerts, XP/hr, and 800k cap tracking for Agility bikes and Divination crystals in the Empty Throne Room.`
-- **Plugin listing image:** 16:9 PNG, minimum `512x288` (scales down to `112x63` in the Plugin Hub browser).
-- **Tags:** Select category tags plus required permission tags for `chatAccess` and `trackingAccess`.
-- **Platforms:** Select Windows, Linux, and macOS (exclude Source).
+- **Plugin listing image:** `modio_listing.png` (`640x360`, 16:9 PNG)
+- **Tags:** `Skilling`, `Interface`, `Utility`, `Stats and Analytics`, `Notification and Timers`, `Content helpers`, `chatAccess (optional)`, `trackingAccess (optional)`
+- **Platforms:** Windows, Mac, Linux (exclude Source)
 - **Zip package (`empty-throne-room-1-0-0.zip`):** Place `plugin.json`, `main.lua`, `resources/`, and `src/` directly at the top level of the zip.
 
 ---
 
-## Overview
+#### Empty Throne Room Helper
 
-**Empty Throne Room Helper** is a lightweight RuneScape 3 plugin that assists players skilling inside **The Empty Throne Room**:
+- Automatically detects when you enter The Empty Throne Room and hides all overlays and the HUD cleanly when you leave.
+- Highlights the currently empowered Manual Auto-cycle in 3D world space with a ground tile outline and elevated beacon (cyan before hopping on, green while riding the empowered bike, and red if riding a non-empowered bike).
+- Displays the currently empowered Senntisten crystal colour in the HUD and highlights the matching deposit crate in 3D world space.
+- Marks any non-empowered deposit crates with a distinct ground diamond whenever you hold matching coloured crystals in your backpack.
+- Shows live backpack counts for raw and coloured Senntisten crystals (`Raw`, `R`, `B`, `G`, `Y`).
+- Plays a clear chime when empowerment switches while you are in the matching Agility or Divination area.
+- Tracks live XP/hr, session XP gained, progress toward each skill's 800,000 XP Throne Room cap, and estimated time remaining (ETA).
+- Provides a draggable in-game HUD and customizable Plugin Hub Settings.
 
-- **Agility (Manual Auto-cycles):** Highlights the currently empowered bike in 3D world space, alerts you if empowerment shifts or you are pedaling a non-empowered bike / idle, and tracks live XP/hr, ETA, and 800,000 XP cap progress from `FOTG2_DIGSITE_VARP1`.
-- **Divination (Senntisten Crystals):** Displays the active empowered crystal colour and backpack counts in the HUD, highlights the matching deposit crate (plus non-empowered crates whose coloured crystals you hold in your inventory), alerts on rotation, and tracks remaining 800,000 XP cap progress from `FOTG2_DIGSITE_VARP2`.
+#### Supported activities
 
-It only displays visual overlays, audio alerts, and progress stats—no gameplay actions or inputs are ever automated.
+Agility (6 Manual Auto-cycles around the Refinatrix) and Divination (Senntisten crystals, storage bin, and 4 coloured deposit crates) inside The Empty Throne Room.
 
----
+Does **not** track or interfere with activities outside The Empty Throne Room.
 
-## Email
+#### Modules & Overlays settings
 
-The contact email address for this plugin is `REPLACE_WITH_DEDICATED_CONTACT_EMAIL`.
+- **Enable Agility module** turns 3D highlights, HUD info, and alerts for Manual Auto-cycles on or off.
+- **Enable Divination module** turns 3D crate highlights, inventory crystal markers, HUD info, and alerts on or off.
+- **Show 3D World Overlays** toggles all tile outlines, diamonds, and elevated beacons on or off.
+- **Overlays Always On Top** lets 3D highlights render above surrounding world geometry, or obey normal depth occlusion when unchecked.
+- **Always Show HUD (reposition)** keeps the HUD visible anywhere in the game world so you can drag it into your preferred spot before entering the Throne Room.
+- **Reset Session XP/hr** clears your current session XP/hr and ETA without affecting your saved 800,000 XP cap progress.
+- **Reset HUD Position** returns the draggable HUD back to its default screen coordinates.
 
-*(Under Data Protection Case 1 below, a public data-rights contact email is not required in the public description if omitted here, though `contactEmailAddress` in `plugin.json` must remain populated with a valid dedicated contact email for Jagex moderation metadata.)*
+#### Alerts & Timing settings
 
----
+- **Enable Sound Alerts** turns all plugin audio chimes on or off.
+- **Alert on Empowered Switch** plays a sound when the active Agility bike or empowered crystal colour rotates while you are in that area.
+- **Alert on Wrong Bike / Node** warns you if you stay on a non-empowered Manual Auto-cycle.
+- **Alert on Idle** plays a reminder sound if you stop gaining activity/XP past your Idle Threshold (off by default).
+- **Alert Volume** adjusts sound playback volume from 0% to 100%.
+- **Idle Threshold** sets how many seconds (4–20s) without activity before marking you idle.
+- **Alert Cooldown** sets the minimum delay (1–15s) between repeated alerts of the same type.
 
-## Feedback and collaboration
+#### Permissions
 
-Feedback and bug reports for this plugin should be submitted to the plugin's thread in the RuneScape Plugin Portal Discord (`<REPLACE_WITH_DISCORD_CHANNEL_LINK>`) or via [GitHub Issues](https://github.com/Arham4/empty-throne-room-helper-rs3-plugin/issues).
+No permissions are required. Both permissions below are strictly **optional**, and everything above works even if you leave both unchecked:
 
-Anyone wishing to collaborate on this plugin should discuss proposed changes in that Discord channel or open a pull request on the [GitHub repository](https://github.com/Arham4/empty-throne-room-helper-rs3-plugin). Contributions must keep the plugin strictly assistive, with no gameplay automation or external network requests.
+- **Chat Access (optional):** Used locally inside The Empty Throne Room to read game system messages for 800,000 XP cap notices and empowered crystal announcements. Chat messages are never modified and never leave your client.
+- **Tracking (optional):** Used locally to save cap-completion state per character instead of sharing one profile across accounts.
+- **Combined permissions:** If both Chat Access and Tracking are enabled and a system chat message confirms reaching the 800,000 XP cap, that completion status is stored locally under your character's tracking profile. No external network requests are ever made.
 
----
+#### Data Protection
 
-## EULA
+This plugin runs locally in the game client. It reads relevant local game information (player coordinates, XP, nearby Throne Room objects, backpack crystals, local progress variables, and optional system chat or tracking identifier) solely to provide overlays, alerts, and stats. Settings and cap completion state are saved locally where applicable. It has no analytics, external network requests, or automatic data sharing.
+
+#### EULA
 
 This Plugin uses software licensed by Jagex to the developer under the terms of the Jagex End User Licence Agreement (EULA) found at [https://legal.jagex.com/docs/terms/eula](https://legal.jagex.com/docs/terms/eula) (and all terms incorporated into it by reference). The development and any use of the Plugin is at all times subject to the Jagex EULA.
 
----
+#### Feedback and collaboration
 
-## Permissions
+Contact email: `a@arhamjs.com`
 
-No permissions are required (`requiredPermissions: []`). Both permissions below are strictly **optional** (`optionalPermissions`), and the plugin remains fully functional if you decline either or both:
+If you have any questions, bug reports, or feedback, please open an issue on [GitHub Issues](https://github.com/Arham4/empty-throne-room-helper-rs3-plugin/issues) or post in the RuneScape Plugin Portal Discord ([https://dsc.gg/rspp](https://dsc.gg/rspp)).
 
-- **`chatAccess` (Optional):**
-  This plugin requests the `chatAccess` permission. This permission is used strictly locally to read in-game system chat messages while inside The Empty Throne Room in order to detect 800,000 XP cap notices and empowered crystal announcements (if emitted in chat). Chat messages are never modified and never leave the local client.
-
-- **`trackingAccess` (Optional):**
-  This plugin requests the `trackingAccess` permission. This permission is used to access a unique local identifier (`Player.GetTrackingID()`) so per-character cap completion and fallback progress state can be stored in `PersistentDB` on a per-character basis instead of sharing a single `"default:"` profile across characters.
-
-- **Combined permissions:**
-  When both `chatAccess` and `trackingAccess` are granted and a local system chat message confirms reaching the 800,000 XP cap inside The Empty Throne Room, the local cap-completion flag is saved to `PersistentDB` under that character's `trackingAccess` namespace. Neither permission is combined with any network access (`httpAccess` is not requested).
-
-- **`httpAccess` (Not Requested):**
-  This plugin does **not** request `httpAccess` and makes **zero** external network requests.
-
----
-
-## Data Protection
-
-**Data Protection (case 1).** This plugin uses the following local game information while active: local player coordinates, animation state, and skill XP (`Player`), nearby Empty Throne Room world objects (`LocList`), backpack crystal items (`Inventory`), local cap progress variables (`VarPlayer`), optional system chat messages (`ChatMessage`), and optional hashed character tracking identifier (`Player.GetTrackingID()`).
-
-This information is not transmitted outside of the local plugin under any circumstances.
-
-Plugin preferences and HUD position (`settings:*`), along with local cap-completion / fallback progress state, are stored strictly locally on your device between sessions in the RuneScape client's isolated `PersistentDB`, and no personal data, chat messages, or tracking identifiers ever leave your client.
+Anyone wishing to collaborate or contribute improvements is welcome to open a pull request on the [GitHub repository](https://github.com/Arham4/empty-throne-room-helper-rs3-plugin).
