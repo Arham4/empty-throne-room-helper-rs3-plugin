@@ -1,6 +1,6 @@
 # Empty Throne Room Helper
 
-A strictly read-only RuneScape 3 Client Plugin (Lua 5.4.8) that assists players skilling inside **The Empty Throne Room**.
+A lightweight RuneScape 3 Client Plugin (Lua 5.4.8) that assists players skilling inside **The Empty Throne Room**.
 
 ## Features
 
@@ -16,9 +16,9 @@ A strictly read-only RuneScape 3 Client Plugin (Lua 5.4.8) that assists players 
   - Automatically appears inside The Empty Throne Room and cleans up all HUD and 3D overlays immediately on exit.
   - Configurable in Plugin Hub Settings (master sound toggle, per-event toggles, volume, cooldown, idle threshold, overlay depth mode, and HUD preview toggle).
 
-## Strictly Read-Only
+## Compliance & Privacy
 
-This plugin performs **no** gameplay automation, input simulation, hidden-state prediction, or external network requests (`httpAccess` is not requested).
+This plugin provides overlays, audio alerts, and XP tracking only—it performs **no** gameplay automation, input simulation, hidden-state prediction, or external network requests (`httpAccess` is not requested).
 
 ## Permissions
 
@@ -50,7 +50,7 @@ No permissions are required (`requiredPermissions: []`). Optional permissions:
 - `src/state.lua` — Reactive state store, pub/sub bus, and rolling-window XP/hr + ETA metrics
 - `src/storage.lua` — Typed `PersistentDB` persistence wrapper
 - `src/zone.lua` — `CoordGrid` bounds and sub-area detection
-- `src/detectors.lua` — Agility, Divination, VarPlayer, and read-only chat detectors
+- `src/detectors.lua` — Agility, Divination, VarPlayer, and chat detectors
 - `src/world_overlay.lua` — 3D `ShapeData` / `ShapeEntity` tile, diamond, and beacon overlays
 - `src/hud.lua` — Draggable `TOPLEVEL_V2` HUD overlay
 - `src/alerts.lua` — Skill-scoped `.ogg` audio alert controller with cooldowns

@@ -7,7 +7,7 @@
 - **Plugin name (1–50 ASCII chars, matches `plugin.json` `name`):**
   `Empty Throne Room Helper`
 - **Summary (10–150 ASCII chars; do not repeat name or start with "This plugin..."):**
-  `Read-only 3D highlights, audio alerts, and 800k XP cap tracking for Agility bikes and Divination crystals in the Throne Room.`
+  `3D highlights, audio alerts, XP/hr, and 800k cap tracking for Agility bikes and Divination crystals in the Empty Throne Room.`
 - **Plugin listing image:** 16:9 PNG, minimum `512x288` (scales down to `112x63` in the Plugin Hub browser).
 - **Tags:** Select category tags plus required permission tags for `chatAccess` and `trackingAccess`.
 - **Platforms:** Select Windows, Linux, and macOS (exclude Source).
@@ -17,12 +17,12 @@
 
 ## Overview
 
-**Empty Throne Room Helper** is a lightweight, strictly read-only RuneScape 3 client plugin that assists players skilling inside **The Empty Throne Room**:
+**Empty Throne Room Helper** is a lightweight RuneScape 3 plugin that assists players skilling inside **The Empty Throne Room**:
 
 - **Agility (Manual Auto-cycles):** Highlights the currently empowered bike in 3D world space, alerts you if empowerment shifts or you are pedaling a non-empowered bike / idle, and tracks live XP/hr, ETA, and 800,000 XP cap progress from `FOTG2_DIGSITE_VARP1`.
 - **Divination (Senntisten Crystals):** Displays the active empowered crystal colour and backpack counts in the HUD, highlights the matching deposit crate (plus non-empowered crates whose coloured crystals you hold in your inventory), alerts on rotation, and tracks remaining 800,000 XP cap progress from `FOTG2_DIGSITE_VARP2`.
 
-This plugin is 100% read-only: it never automates gameplay, simulates input, sends server actions, or predicts hidden game state.
+It only displays visual overlays, audio alerts, and progress stats—no gameplay actions or inputs are ever automated.
 
 ---
 
@@ -36,9 +36,9 @@ The contact email address for this plugin is `REPLACE_WITH_DEDICATED_CONTACT_EMA
 
 ## Feedback and collaboration
 
-Feedback and bug reports for this plugin should be submitted to the plugin's thread in the RuneScape Plugin Portal Discord (`<REPLACE_WITH_DISCORD_CHANNEL_LINK>`) or via [GitHub Issues](https://github.com/Arham4/the-empty-throne-room-rs3-plugin/issues).
+Feedback and bug reports for this plugin should be submitted to the plugin's thread in the RuneScape Plugin Portal Discord (`<REPLACE_WITH_DISCORD_CHANNEL_LINK>`) or via [GitHub Issues](https://github.com/Arham4/empty-throne-room-helper-rs3-plugin/issues).
 
-Anyone wishing to collaborate on this plugin should discuss proposed changes in that Discord channel or open a pull request on the [GitHub repository](https://github.com/Arham4/the-empty-throne-room-rs3-plugin). Contributions must preserve the plugin's strictly read-only, zero-automation, zero-network design.
+Anyone wishing to collaborate on this plugin should discuss proposed changes in that Discord channel or open a pull request on the [GitHub repository](https://github.com/Arham4/empty-throne-room-helper-rs3-plugin). Contributions must keep the plugin strictly assistive, with no gameplay automation or external network requests.
 
 ---
 
