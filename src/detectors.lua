@@ -402,7 +402,7 @@ local function tickAgility(now, playerEntity)
 
     -- 4. Idle & cap checks
     local idleThreshold = tonumber(state.settings.idleThresholdSeconds) or 8
-    local inAgilityArea = (state.zone.subArea == "agility") or (state.activeSkill == "agility")
+    local inAgilityArea = (state.zone.subArea == "agility")
     if inAgilityArea and not ag.capReached and ag.lastActivityTime ~= nil then
         if not ag.isRiding and (now - ag.lastActivityTime) >= idleThreshold then
             ag.isIdle = true
@@ -615,7 +615,7 @@ local function tickDivination(now)
 
     -- 4. Idle & cap checks
     local idleThreshold = tonumber(state.settings.idleThresholdSeconds) or 8
-    local inDivArea = (state.zone.subArea == "divination") or (state.activeSkill == "divination")
+    local inDivArea = (state.zone.subArea == "divination")
     if inDivArea and not div.capReached and div.lastActivityTime ~= nil then
         if (now - div.lastActivityTime) >= idleThreshold then
             div.isIdle = true
