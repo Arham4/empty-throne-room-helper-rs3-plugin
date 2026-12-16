@@ -16,6 +16,7 @@ local settings = require("src/settings")
 local HOOK_LOGIC = "etr_logic"
 local HOOK_VAR = "etr_var_transmit"
 local HOOK_CHAT = "etr_chat_message"
+local HOOK_PERM = "etr_optional_perm"
 
 local OUTSIDE_TICK_INTERVAL = math.max(1, math.floor(constants.SCAN_INTERVAL_OUTSIDE_SECONDS * constants.LOGIC_TICKS_PER_SECOND))
 local INSIDE_TICK_INTERVAL = math.max(1, math.floor(constants.SCAN_INTERVAL_INSIDE_SECONDS * constants.LOGIC_TICKS_PER_SECOND))
@@ -29,6 +30,7 @@ local lastAutosaveTick = 0
 local logicSubscribed = false
 local varSubscribed = false
 local chatSubscribed = false
+local permSubscribed = false
 local isShutdown = false
 
 local function hasChatPermission()
@@ -117,11 +119,33 @@ local function safeInitStep(name, fn)
     end
 end
 
+local function syncChatSubscription(shouldEnable)
+    if Event == nil or Event.ChatMessage == nil then
+        return
+    end
+    if shouldEnable and not chatSubscribed and Event.ChatMessage.Subscribe then
+        safeInitStep("Event.ChatMessage.Subscribe", function()
+            Event.ChatMessage.Subscribe(HOOK_CHAT, function(chatEvent)
+                if not isShutdown then
+                    detectors.OnChatMessage(chatEvent)
+                end
+            end)
+            chatSubscribed = true
+        end)
+    elseif not shouldEnable and chatSubscribed and Event.ChatMessage.Unsubscribe then
+        pcall(function()
+            Event.ChatMessage.Unsubscribe(HOOK_CHAT)
+        end)
+        chatSubscribed = false
+    end
+end
+
 local function initialize()
     isShutdown = false
     logicSubscribed = false
     varSubscribed = false
     chatSubscribed = false
+    permSubscribed = false
     lastOutsideCheckTick = -OUTSIDE_TICK_INTERVAL
     lastInsideCheckTick = -INSIDE_TICK_INTERVAL
     lastScopePollTick = -SCOPE_POLL_INTERVAL
@@ -156,14 +180,24 @@ local function initialize()
                 varSubscribed = true
             end)
         end
-        if hasChatPermission() and Event.ChatMessage and Event.ChatMessage.Subscribe then
-            safeInitStep("Event.ChatMessage.Subscribe", function()
-                Event.ChatMessage.Subscribe(HOOK_CHAT, function(chatEvent)
-                    if not isShutdown then
-                        detectors.OnChatMessage(chatEvent)
+        if hasChatPermission() then
+            syncChatSubscription(true)
+        end
+        if Event.OptionalPermissionChanged and Event.OptionalPermissionChanged.Subscribe then
+            safeInitStep("Event.OptionalPermissionChanged.Subscribe", function()
+                Event.OptionalPermissionChanged.Subscribe(HOOK_PERM, function(permEvent)
+                    if isShutdown or permEvent == nil then
+                        return
+                    end
+                    local pname = constants.SafeField(permEvent, "permissionName")
+                    local enabled = constants.SafeField(permEvent, "enabled") == true
+                    if pname == "chatAccess" then
+                        syncChatSubscription(enabled)
+                    elseif pname == "trackingAccess" then
+                        storage.OnTrackingPermissionChanged(enabled)
                     end
                 end)
-                chatSubscribed = true
+                permSubscribed = true
             end)
         end
     end
@@ -205,10 +239,16 @@ function PluginShutdown()
                 Event.ChatMessage.Unsubscribe(HOOK_CHAT)
             end)
         end
+        if permSubscribed and Event.OptionalPermissionChanged and Event.OptionalPermissionChanged.Unsubscribe then
+            pcall(function()
+                Event.OptionalPermissionChanged.Unsubscribe(HOOK_PERM)
+            end)
+        end
     end
     logicSubscribed = false
     varSubscribed = false
     chatSubscribed = false
+    permSubscribed = false
 
     pcall(zone.ClearCallbacks)
     pcall(world_overlay.Shutdown)

@@ -247,6 +247,23 @@ function storage.RefreshCharacterScope()
     return false
 end
 
+function storage.OnTrackingPermissionChanged(enabled)
+    if state.dirtyProgress then
+        storage.SaveProgress()
+    end
+    if enabled then
+        state.trackingIdResolved = false
+        if not storage.RefreshCharacterScope() then
+            state.Emit("STATE_UPDATED", { reason = "permission" })
+        end
+    else
+        state.trackingNamespace = "default:"
+        state.trackingIdResolved = false
+        storage.LoadProgress()
+        state.Emit("STATE_UPDATED", { reason = "permission" })
+    end
+end
+
 function storage.LoadAll()
     storage.LoadSettings()
     local ns, resolved = resolveTrackingNamespace()
