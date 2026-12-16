@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="modio_listing.png" alt="Empty Throne Room Helper" width="640">
+</p>
+
 # Empty Throne Room Helper
 
 A lightweight RuneScape 3 Client Plugin (Lua 5.4.8) that assists players skilling inside **The Empty Throne Room**.
