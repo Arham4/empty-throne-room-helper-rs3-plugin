@@ -219,16 +219,16 @@ local function buildUi()
     lettersGroup:SetPos(10, 126)
     lettersGroup:SetSize(PANEL_WIDTH - 20, 46)
 
-    lettersHeaderText = makeText(lettersGroup, 0, 2, 180, 16, "MQC Sentient Letters (0/4)", constants.HUD_COLOURS.textMuted, false)
+    lettersHeaderText = makeText(lettersGroup, 0, 2, 190, 16, "MQC Sentient Letters (0/4)", constants.HUD_COLOURS.textMuted, false)
 
     lettersCollapseBtn = ui.Button.new(lettersGroup)
-    lettersCollapseBtn:SetPos(PANEL_WIDTH - 46, 0)
-    lettersCollapseBtn:SetSize(24, 18)
+    lettersCollapseBtn:SetPos(PANEL_WIDTH - 68, 0)
+    lettersCollapseBtn:SetSize(48, 18)
     local btnStyle = getButtonStyle()
     if btnStyle ~= nil then
         lettersCollapseBtn.stylesheetID = btnStyle
     end
-    lettersCollapseBtn.label = "-"
+    lettersCollapseBtn.label = "Hide"
     if ui.Hook and ui.Hook.ONBUTTONPRESSED then
         lettersCollapseBtn:Subscribe(ui.Hook.ONBUTTONPRESSED, "etr_hud_letters_collapse", function()
             state.lettersCollapsed = not state.lettersCollapsed
@@ -462,7 +462,7 @@ function hud.Refresh()
             end
         end
         lettersHeaderText.content = string.format("MQC Sentient Letters (%d/4)", doneCount)
-        lettersCollapseBtn.label = state.lettersCollapsed and "+" or "-"
+        lettersCollapseBtn.label = state.lettersCollapsed and "Show" or "Hide"
 
         if state.lettersCollapsed then
             totalHeight = showCap and HEIGHT_WITH_CAP_COLLAPSED or HEIGHT_MINING_COLLAPSED
