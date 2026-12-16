@@ -196,8 +196,8 @@ local function buildUi()
         end)
     end
 
-    bgRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP, constants.HUD_COLOURS.bg, true)
-    borderRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP, constants.HUD_COLOURS.border, false, 1)
+    bgRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, constants.HUD_COLOURS.bg, true)
+    borderRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, constants.HUD_COLOURS.border, false, 1)
 
     -- Header bar
     headerRect = makeRect(rootLayer, 1, 1, PANEL_WIDTH - 2, 28, constants.HUD_COLOURS.headerBg, true)
