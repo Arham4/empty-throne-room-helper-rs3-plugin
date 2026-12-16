@@ -21,7 +21,7 @@
 
 - **Agility (Manual Auto-cycles):** Highlights the currently empowered bike in 3D world space, alerts you if empowerment shifts or you are pedaling a non-empowered bike / idle, and tracks live XP/hr, ETA, and 800,000 XP cap progress from `FOTG2_DIGSITE_VARP1`.
 - **Divination (Senntisten Crystals):** Displays the active empowered crystal colour and backpack counts in the HUD, highlights the matching deposit crate (plus non-empowered crates whose coloured crystals you hold in your inventory), alerts on rotation, and tracks remaining 800,000 XP cap progress from `FOTG2_DIGSITE_VARP2`.
-- **Mining (Dark Animica — Optional):** Toggleable module (off by default) that highlights active rockertunity spawns on the 4 Dark animica formations and alerts when mining goes idle.
+- **Mining (Dark Animica — Optional):** Highlights active rockertunity spawns on the 4 Dark animica formations and alerts when mining goes idle (can be toggled in Settings).
 
 This plugin is 100% read-only: it never automates gameplay, simulates input, sends server actions, or predicts hidden game state.
 
