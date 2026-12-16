@@ -2,6 +2,16 @@
 
 A lightweight RuneScape 3 Client Plugin (Lua 5.4.8) that assists players skilling inside **The Empty Throne Room**.
 
+## Screenshots
+
+| Agility — Manual Auto-cycles | Divination — Senntisten Crystals |
+| :---: | :---: |
+| ![Agility Showcase](modio_gallery/1_agility_showcase.png) | ![Divination Showcase](modio_gallery/2_divination_showcase.png) |
+
+<p align="center">
+  <img src="modio_gallery/3_hud_overview.png" alt="Empty Throne Room Helper HUD Overview" width="760">
+</p>
+
 ## Features
 
 - **Agility (Manual Auto-cycles):**
