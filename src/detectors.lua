@@ -709,13 +709,16 @@ local function tickMining(now)
     local newKeys = {}
 
     for _, loc in ipairs(locs) do
-        if loc ~= nil and loc.isValid and loc.coordGrid ~= nil then
-            local cid = loc.configID
-            local pid = loc.parentConfigID
-            local lname = loc.displayName and string.lower(loc.displayName) or ""
+        local isValid = constants.SafeField(loc, "isValid")
+        local cg = isValid and constants.SafeField(loc, "coordGrid") or nil
+        if cg ~= nil then
+            local cid = constants.SafeField(loc, "configID")
+            local pid = constants.SafeField(loc, "parentConfigID")
+            local rawName = constants.SafeField(loc, "displayName")
+            local lname = rawName and string.lower(tostring(rawName)) or ""
 
             if miningParentSet[pid] or lname == string.lower(constants.MINING_LOCS.displayName) then
-                rockCoords[#rockCoords + 1] = loc.coordGrid
+                rockCoords[#rockCoords + 1] = cg
             end
 
             local isRockertunity = rockertunityConfigSet[cid] == true
@@ -729,10 +732,10 @@ local function tickMining(now)
             end
 
             if isRockertunity then
-                local ckey = constants.CoordKey(loc.coordGrid)
+                local ckey = constants.CoordKey(cg)
                 if ckey ~= nil and not newKeys[ckey] then
                     newKeys[ckey] = true
-                    newRockertunities[#newRockertunities + 1] = loc.coordGrid
+                    newRockertunities[#newRockertunities + 1] = cg
                 end
             end
         end
