@@ -44,7 +44,9 @@ local function hasPermission(permEnum)
     if Plugin == nil or Plugin.HasPermission == nil or permEnum == nil then
         return false
     end
-    local ok, granted = pcall(Plugin.HasPermission, permEnum)
+    local ok, granted = pcall(function()
+        return Plugin.HasPermission(permEnum)
+    end)
     return ok and granted == true
 end
 
@@ -126,7 +128,9 @@ local function addSlider(parent, x, y, w, titlePrefix, unitSuffix, minV, maxV, s
     local lbl = addLabel(parent, x, y, w, 16, string.format("%s: %d%s", titlePrefix, curVal, unitSuffix))
 
     if ui.Slider and ui.Slider.new then
-        local okSlider, slider = pcall(ui.Slider.new, parent)
+        local okSlider, slider = pcall(function()
+            return ui.Slider.new(parent)
+        end)
         if okSlider and slider ~= nil then
             pcall(function()
                 slider:SetPos(x, y + 18)
@@ -259,7 +263,9 @@ function settings.Build(event)
     addLabel(settingsRoot, rx, 290, rw, 16, "Manual 800k Cap Baseline XP", constants.HUD_COLOURS.textCyan)
     local offsetInput = nil
     if ui.InputField and ui.InputField.new then
-        local okIn, fld = pcall(ui.InputField.new, settingsRoot)
+        local okIn, fld = pcall(function()
+            return ui.InputField.new(settingsRoot)
+        end)
         if okIn and fld ~= nil then
             offsetInput = fld
             pcall(function()
@@ -319,7 +325,9 @@ end
 
 function settings.Destroy()
     if isSubscribed and Event and Event.SettingsLayerReady and Event.SettingsLayerReady.Unsubscribe then
-        pcall(Event.SettingsLayerReady.Unsubscribe, HOOK_REF)
+        pcall(function()
+            Event.SettingsLayerReady.Unsubscribe(HOOK_REF)
+        end)
     end
     isSubscribed = false
     if settingsRoot ~= nil then

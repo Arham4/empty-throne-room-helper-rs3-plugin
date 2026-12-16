@@ -45,15 +45,27 @@ function zone.ClearCallbacks()
 end
 
 function zone.GetLocalPlayer()
+    if Player and Player.IsAvailable then
+        local okAvail, avail = pcall(function()
+            return Player.IsAvailable()
+        end)
+        if not okAvail or not avail then
+            return nil
+        end
+    end
     local playerEntity = nil
     if PlayerList and PlayerList.Self then
-        local ok, res = pcall(PlayerList.Self)
+        local ok, res = pcall(function()
+            return PlayerList.Self()
+        end)
         if ok then
             playerEntity = res
         end
     end
     if playerEntity == nil and Player and Player.GetEntity then
-        local ok, res = pcall(Player.GetEntity)
+        local ok, res = pcall(function()
+            return Player.GetEntity()
+        end)
         if ok then
             playerEntity = res
         end

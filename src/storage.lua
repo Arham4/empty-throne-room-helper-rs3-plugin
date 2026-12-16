@@ -132,7 +132,9 @@ local function resolveTrackingNamespace()
         if okPerm and granted and Player and Player.GetTrackingID then
             local isAvail = true
             if Player.IsAvailable then
-                local okAvail, avail = pcall(Player.IsAvailable)
+                local okAvail, avail = pcall(function()
+                    return Player.IsAvailable()
+                end)
                 isAvail = okAvail and avail == true
             end
             if isAvail then

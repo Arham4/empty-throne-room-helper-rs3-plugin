@@ -65,15 +65,27 @@ local function approxEqual(a, b, tol)
 end
 
 local function getLocalPlayer()
+    if Player and Player.IsAvailable then
+        local okAvail, avail = pcall(function()
+            return Player.IsAvailable()
+        end)
+        if not okAvail or not avail then
+            return nil
+        end
+    end
     local p = nil
     if PlayerList and PlayerList.Self then
-        local ok, res = pcall(PlayerList.Self)
+        local ok, res = pcall(function()
+            return PlayerList.Self()
+        end)
         if ok then
             p = res
         end
     end
     if p == nil and Player and Player.GetEntity then
-        local ok, res = pcall(Player.GetEntity)
+        local ok, res = pcall(function()
+            return Player.GetEntity()
+        end)
         if ok then
             p = res
         end
@@ -95,7 +107,9 @@ local function readSkillXp(skillEnum)
     if fn == nil then
         return nil
     end
-    local ok, xp = pcall(fn, skillEnum)
+    local ok, xp = pcall(function()
+        return fn(skillEnum)
+    end)
     if ok and type(xp) == "number" then
         return xp
     end
@@ -119,7 +133,9 @@ local function readVarDescriptor(varDesc)
     if varDesc.name ~= nil and domainTbl[varDesc.name] ~= nil then
         proxy = domainTbl[varDesc.name]
     elseif varDesc.id ~= nil and domainTbl.FromID ~= nil then
-        local ok, res = pcall(domainTbl.FromID, varDesc.id)
+        local ok, res = pcall(function()
+            return domainTbl.FromID(varDesc.id)
+        end)
         if ok then
             proxy = res
         end
@@ -142,23 +158,29 @@ local function queryNearbyLocs(centerCoord, range, fallbackName)
     if centerCoord ~= nil and LocList.Filter ~= nil then
         local cg = constants.CoordFromWorld(centerCoord.level or 0, centerCoord.worldX, centerCoord.worldZ)
         if cg ~= nil then
-            local ok, res = pcall(LocList.Filter, {
-                coordGrid = cg,
-                range = range or 18,
-            })
+            local ok, res = pcall(function()
+                return LocList.Filter({
+                    coordGrid = cg,
+                    range = range or 18,
+                })
+            end)
             if ok and type(res) == "table" then
                 return res
             end
         end
     end
     if fallbackName ~= nil and LocList.ByName ~= nil then
-        local ok, res = pcall(LocList.ByName, fallbackName)
+        local ok, res = pcall(function()
+            return LocList.ByName(fallbackName)
+        end)
         if ok and type(res) == "table" then
             return res
         end
     end
     if LocList.All ~= nil then
-        local ok, res = pcall(LocList.All)
+        local ok, res = pcall(function()
+            return LocList.All()
+        end)
         if ok and type(res) == "table" then
             return res
         end
@@ -441,7 +463,9 @@ local function scanInventoryCrystals()
         return rawCount, colouredCounts
     end
 
-    local okInv, inv = pcall(Inventory.Find, invEnum)
+    local okInv, inv = pcall(function()
+        return Inventory.Find(invEnum)
+    end)
     if not okInv or inv == nil or not inv.isValid or inv.GetSlots == nil then
         return rawCount, colouredCounts
     end
@@ -734,7 +758,9 @@ end
 -- ============================================================================
 local function emitDiscovery(msg)
     if log ~= nil then
-        pcall(log, msg)
+        pcall(function()
+            log(msg)
+        end)
     elseif print ~= nil then
         print(msg)
     end
@@ -742,6 +768,9 @@ end
 
 local function runDiscoverySnapshot(now, playerEntity)
     if not constants.DEBUG_DISCOVERY then
+        return
+    end
+    if playerEntity == nil or not playerEntity.isValid then
         return
     end
     if (now - lastDiscoveryLogAt) < 3.0 then
@@ -762,13 +791,17 @@ local function runDiscoverySnapshot(now, playerEntity)
     local allLocs = nil
     if LocList ~= nil then
         if playerCoord ~= nil and LocList.Filter ~= nil then
-            local ok, res = pcall(LocList.Filter, { coordGrid = playerCoord, range = 32 })
+            local ok, res = pcall(function()
+                return LocList.Filter({ coordGrid = playerCoord, range = 32 })
+            end)
             if ok and type(res) == "table" then
                 allLocs = res
             end
         end
         if allLocs == nil and LocList.All ~= nil then
-            local ok, res = pcall(LocList.All)
+            local ok, res = pcall(function()
+                return LocList.All()
+            end)
             if ok and type(res) == "table" then
                 allLocs = res
             end
