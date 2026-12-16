@@ -9,6 +9,7 @@ local storage = require("src/storage")
 local settings = {}
 
 local HOOK_REF = "etr_settings_layer_ready"
+local isSubscribed = false
 local settingsRoot = nil
 local manualStatusText = nil
 local permStatusText = nil
@@ -312,13 +313,15 @@ function settings.Init()
         Event.SettingsLayerReady.Subscribe(HOOK_REF, function(ev)
             settings.Build(ev)
         end)
+        isSubscribed = true
     end
 end
 
 function settings.Destroy()
-    if Event and Event.SettingsLayerReady and Event.SettingsLayerReady.Unsubscribe then
+    if isSubscribed and Event and Event.SettingsLayerReady and Event.SettingsLayerReady.Unsubscribe then
         pcall(Event.SettingsLayerReady.Unsubscribe, HOOK_REF)
     end
+    isSubscribed = false
     if settingsRoot ~= nil then
         pcall(function()
             settingsRoot:Destroy()
