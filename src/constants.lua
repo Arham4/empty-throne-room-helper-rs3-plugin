@@ -23,12 +23,12 @@ constants.SKILL_XP_RATES = {
     agility = {
         normal = 3.8,
         empowered = 38.2,
-        tolerance = 0.3,
+        tolerance = 1.0,
     },
     divination = {
         normal = 1.9,
         empowered = 19.8,
-        tolerance = 0.3,
+        tolerance = 1.0,
     },
 }
 
@@ -39,79 +39,85 @@ constants.SKILL_XP_RATES = {
 -- ============================================================================
 
 constants.ZONE_BOUNDS = {
-    verified = false,
+    verified = true,
     -- Supported floor definitions: { level = <0..3>, minX = <int>, maxX = <int>, minZ = <int>, maxZ = <int> }
     floors = {
         ground = {
-            name = "Entrance / Agility & Divination Floor",
-            level = nil,
-            minX = nil,
-            maxX = nil,
-            minZ = nil,
-            maxZ = nil,
+            name = "The Empty Throne Room",
+            level = 2,
+            minX = 2818,
+            maxX = 2884,
+            minZ = 12616,
+            maxZ = 12658,
         },
         lower = {
-            name = "Lower Mining Floor",
-            level = nil,
-            minX = nil,
-            maxX = nil,
-            minZ = nil,
-            maxZ = nil,
+            name = "Lower Mining Area",
+            level = 2,
+            minX = 2865,
+            maxX = 2884,
+            minZ = 12620,
+            maxZ = 12656,
         },
     },
     subAreas = {
         divination = {
-            level = nil,
-            minX = nil,
-            maxX = nil,
-            minZ = nil,
-            maxZ = nil,
+            level = 2,
+            minX = 2818,
+            maxX = 2838,
+            minZ = 12620,
+            maxZ = 12656,
         },
         agility = {
-            level = nil,
-            minX = nil,
-            maxX = nil,
-            minZ = nil,
-            maxZ = nil,
+            level = 2,
+            minX = 2839,
+            maxX = 2864,
+            minZ = 12620,
+            maxZ = 12656,
         },
         mining = {
-            level = nil,
-            minX = nil,
-            maxX = nil,
-            minZ = nil,
-            maxZ = nil,
+            level = 2,
+            minX = 2865,
+            maxX = 2884,
+            minZ = 12620,
+            maxZ = 12656,
         },
     },
 }
 
 -- Manual Auto-cycles (6 bikes near the Refinatrix machine).
 constants.BIKE_LOCS = {
-    displayName = "Manual auto-cycle",
-    searchCenterCoord = nil, -- e.g., { level = 0, worldX = ..., worldZ = ... }
-    searchRange = 18,
-    parentConfigIDs = {},    -- MultiLoc parentConfigID(s) verified in Phase 0
-    normalConfigIDs = {},    -- Normal state configID(s) verified in Phase 0
-    empoweredConfigIDs = {}, -- Empowered state configID(s) verified in Phase 0
+    displayName = "Manual Auto-cycle",
+    empoweredDisplayName = "Manual Auto-cycle (Empowered)",
+    searchCenterCoord = { level = 2, worldX = 2850, worldZ = 12637 },
+    searchRange = 16,
+    parentConfigIDs = { 105568, 9498, 105569 },
+    normalConfigIDs = { 105568, 9498 },
+    empoweredConfigIDs = { 105569 },
     empoweredSpotAnimIDs = {},
-    -- Ordered list of bike descriptors from Phase 0:
-    -- { key = "bike_nw", label = "NW Bike", coord = { level = 0, worldX = ..., worldZ = ... }, parentConfigID = nil }
-    nodes = {},
+    nodes = {
+        { key = "bike_nw", label = "NW Bike", coord = { level = 2, worldX = 2844, worldZ = 12639 }, parentConfigID = 105568 },
+        { key = "bike_sw", label = "SW Bike", coord = { level = 2, worldX = 2844, worldZ = 12635 }, parentConfigID = 105568 },
+        { key = "bike_n",  label = "N Bike",  coord = { level = 2, worldX = 2850, worldZ = 12639 }, parentConfigID = 9498 },
+        { key = "bike_s",  label = "S Bike",  coord = { level = 2, worldX = 2850, worldZ = 12635 }, parentConfigID = 9498 },
+        { key = "bike_ne", label = "NE Bike", coord = { level = 2, worldX = 2856, worldZ = 12639 }, parentConfigID = 105568 },
+        { key = "bike_se", label = "SE Bike", coord = { level = 2, worldX = 2856, worldZ = 12635 }, parentConfigID = 105568 },
+    },
 }
 
 -- Divination storage bin & Senntisten crystal crates.
 constants.DIVINATION_LOCS = {
     storageBin = {
         displayName = "Crystal storage bin",
-        configID = nil,
-        parentConfigID = nil,
-        coord = nil,
+        configID = 105570,
+        parentConfigID = 105570,
+        coord = { level = 2, worldX = 2826, worldZ = 12635 },
     },
     rawCrystal = {
         displayName = "Senntisten crystal",
-        objID = nil,
+        objID = 39017,
     },
-    searchCenterCoord = nil,
-    searchRange = 20,
+    searchCenterCoord = { level = 2, worldX = 2824, worldZ = 12637 },
+    searchRange = 16,
 }
 
 constants.DIVINATION_CRATES = {
@@ -119,13 +125,14 @@ constants.DIVINATION_CRATES = {
         key = "red",
         displayName = "Red",
         crystalName = "Red crystal",
-        crateName = "Red crystal crate",
+        crateName = "Crate of red crystals",
+        empoweredCrateName = "Crate of red crystals (Empowered)",
         varValue = nil,
         objID = nil,
-        parentConfigIDs = {},
-        normalConfigIDs = {},
-        empoweredConfigIDs = {},
-        coord = nil,
+        parentConfigIDs = { 105577, 105578 },
+        normalConfigIDs = { 105577 },
+        empoweredConfigIDs = { 105578 },
+        coord = { level = 2, worldX = 2822, worldZ = 12628 },
         rgba = { r = 0.96, g = 0.28, b = 0.28, a = 0.88 },
         rgba32 = 0xF54747E0,
     },
@@ -133,13 +140,14 @@ constants.DIVINATION_CRATES = {
         key = "blue",
         displayName = "Blue",
         crystalName = "Blue crystal",
-        crateName = "Blue crystal crate",
+        crateName = "Crate of blue crystals",
+        empoweredCrateName = "Crate of blue crystals (Empowered)",
         varValue = nil,
         objID = nil,
-        parentConfigIDs = {},
-        normalConfigIDs = {},
-        empoweredConfigIDs = {},
-        coord = nil,
+        parentConfigIDs = { 105575, 105576 },
+        normalConfigIDs = { 105575 },
+        empoweredConfigIDs = { 105576 },
+        coord = { level = 2, worldX = 2822, worldZ = 12632 },
         rgba = { r = 0.24, g = 0.68, b = 1.00, a = 0.88 },
         rgba32 = 0x3DADFFE0,
     },
@@ -147,45 +155,52 @@ constants.DIVINATION_CRATES = {
         key = "green",
         displayName = "Green",
         crystalName = "Green crystal",
-        crateName = "Green crystal crate",
+        crateName = "Crate of green crystals",
+        empoweredCrateName = "Crate of green crystals (Empowered)",
         varValue = nil,
         objID = nil,
-        parentConfigIDs = {},
-        normalConfigIDs = {},
-        empoweredConfigIDs = {},
-        coord = nil,
+        parentConfigIDs = { 105573, 105574 },
+        normalConfigIDs = { 105573 },
+        empoweredConfigIDs = { 105574 },
+        coord = { level = 2, worldX = 2822, worldZ = 12642 },
         rgba = { r = 0.26, g = 0.90, b = 0.44, a = 0.88 },
         rgba32 = 0x42E670E0,
     },
-    orange = {
-        key = "orange",
-        displayName = "Orange",
-        crystalName = "Orange crystal",
-        crateName = "Orange crystal crate",
+    yellow = {
+        key = "yellow",
+        displayName = "Yellow",
+        crystalName = "Yellow crystal",
+        crateName = "Crate of yellow crystals",
+        empoweredCrateName = "Crate of yellow crystals (Empowered)",
         varValue = nil,
-        objID = nil,
-        parentConfigIDs = {},
-        normalConfigIDs = {},
-        empoweredConfigIDs = {},
-        coord = nil,
-        rgba = { r = 1.00, g = 0.58, b = 0.14, a = 0.88 },
-        rgba32 = 0xFF9424E0,
+        objID = 39019,
+        parentConfigIDs = { 105571, 105572 },
+        normalConfigIDs = { 105571 },
+        empoweredConfigIDs = { 105572 },
+        coord = { level = 2, worldX = 2822, worldZ = 12646 },
+        rgba = { r = 1.00, g = 0.85, b = 0.20, a = 0.88 },
+        rgba32 = 0xFFD933E0,
     },
 }
 
-constants.DIVINATION_COLOUR_ORDER = { "red", "blue", "green", "orange" }
+constants.DIVINATION_COLOUR_ORDER = { "red", "blue", "green", "yellow" }
 
--- Dark Animica rocks (4 formations on the lower Mining floor).
+-- Dark Animica rocks (4 formations on the eastern Mining side).
 constants.MINING_LOCS = {
-    displayName = "Dark animica",
-    searchCenterCoord = nil,
-    searchRange = 20,
-    parentConfigIDs = {},
-    normalConfigIDs = {},
+    displayName = "Dark animica rock",
+    searchCenterCoord = { level = 2, worldX = 2877, worldZ = 12637 },
+    searchRange = 14,
+    parentConfigIDs = { 113020, 113021, 113022 },
+    normalConfigIDs = { 113020, 113021, 113022 },
     rockertunityConfigIDs = {},
     rockertunitySpotAnimIDs = {},
     rockertunityNames = { "Rockertunity" },
-    nodes = {},
+    nodes = {
+        { key = "animica_1", label = "North Dark Animica", coord = { level = 2, worldX = 2876, worldZ = 12641 }, parentConfigID = 113020 },
+        { key = "animica_2", label = "NE Dark Animica",    coord = { level = 2, worldX = 2878, worldZ = 12638 }, parentConfigID = 113021 },
+        { key = "animica_3", label = "SE Dark Animica",    coord = { level = 2, worldX = 2878, worldZ = 12637 }, parentConfigID = 113022 },
+        { key = "animica_4", label = "South Dark Animica", coord = { level = 2, worldX = 2876, worldZ = 12634 }, parentConfigID = 113022 },
+    },
 }
 
 -- VarPlayer / VarClient descriptors verified in Phase 0.
@@ -193,8 +208,8 @@ constants.MINING_LOCS = {
 constants.VARS = {
     agilityEmpowered = nil,
     divinationEmpowered = nil,
-    agilityCapXp = nil,
-    divinationCapXp = nil,
+    agilityCapXp = { domain = "VarPlayer", id = 6622, name = "FOTG2_DIGSITE_VARP1", scale = 1 },
+    divinationCapXp = { domain = "VarPlayer", id = 6623, name = "FOTG2_DIGSITE_VARP2", scale = 1 },
     miningCapXp = nil,
     lettersProgress = nil,
 }

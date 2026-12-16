@@ -130,9 +130,10 @@ local function readVarDescriptor(varDesc)
         return nil
     end
     local proxy = nil
-    if varDesc.name ~= nil and domainTbl[varDesc.name] ~= nil then
-        proxy = domainTbl[varDesc.name]
-    elseif varDesc.id ~= nil and domainTbl.FromID ~= nil then
+    if varDesc.name ~= nil then
+        proxy = constants.SafeField(domainTbl, varDesc.name)
+    end
+    if proxy == nil and varDesc.id ~= nil and domainTbl.FromID ~= nil then
         local ok, res = pcall(function()
             return domainTbl.FromID(varDesc.id)
         end)
@@ -266,29 +267,42 @@ local function tickAgility(now, playerEntity)
     )
 
     local foundBikes = {}
+    local seenBikeKeys = {}
     local empoweredCoord = nil
     local empoweredKey = nil
     local empoweredLabel = nil
 
     for _, loc in ipairs(locs) do
         if loc ~= nil and loc.isValid then
-            local cid = loc.configID
-            local pid = loc.parentConfigID
-            local name = loc.displayName
+            local cid = constants.SafeField(loc, "configID")
+            local pid = constants.SafeField(loc, "parentConfigID")
+            local name = constants.SafeField(loc, "displayName")
+            local lowerName = name and string.lower(tostring(name)) or ""
+            local isEmpoweredName = string.find(lowerName, "(empowered)", 1, true) ~= nil
             local isBike = bikeParentSet[pid] or bikeNormalSet[cid] or bikeEmpoweredSet[cid]
-                or (name == constants.BIKE_LOCS.displayName)
+                or (lowerName ~= "" and string.find(lowerName, "manual auto-cycle", 1, true) ~= nil)
             if isBike and loc.coordGrid ~= nil then
                 local key = constants.CoordKey(loc.coordGrid)
                 local label = resolveBikeLabel(loc.coordGrid)
-                local isEmpowered = bikeEmpoweredSet[cid] == true
-                foundBikes[#foundBikes + 1] = {
-                    key = key,
-                    label = label,
-                    coordGrid = loc.coordGrid,
-                    configID = cid,
-                    parentConfigID = pid,
-                    isEmpowered = isEmpowered,
-                }
+                local isEmpowered = (bikeEmpoweredSet[cid] == true) or isEmpoweredName
+                local existingIdx = key and seenBikeKeys[key] or nil
+                if existingIdx == nil then
+                    local idx = #foundBikes + 1
+                    if key ~= nil then
+                        seenBikeKeys[key] = idx
+                    end
+                    foundBikes[idx] = {
+                        key = key,
+                        label = label,
+                        coordGrid = loc.coordGrid,
+                        configID = cid,
+                        parentConfigID = pid,
+                        isEmpowered = isEmpowered,
+                    }
+                elseif isEmpowered then
+                    foundBikes[existingIdx].isEmpowered = true
+                    foundBikes[existingIdx].configID = cid
+                end
                 if isEmpowered then
                     empoweredCoord = loc.coordGrid
                     empoweredKey = key
@@ -355,7 +369,7 @@ local function tickAgility(now, playerEntity)
     end
 
     local recentXpActive = ag.lastXpTime ~= nil and (now - ag.lastXpTime) <= 4.0
-    local onBikeTile = nearestBike ~= nil and nearestDist <= 1 and not isMoving
+    local onBikeTile = nearestBike ~= nil and nearestDist <= 2 and not isMoving
 
     if recentXpActive and onBikeTile then
         ag.isRiding = true
@@ -456,7 +470,7 @@ end
 -- ============================================================================
 local function scanInventoryCrystals()
     local rawCount = 0
-    local colouredCounts = { red = 0, blue = 0, green = 0, orange = 0 }
+    local colouredCounts = { red = 0, blue = 0, green = 0, yellow = 0 }
 
     local invEnum = (id and id.Inv and id.Inv.INV) or (config and config.Inv and config.Inv.INV)
     if Inventory == nil or Inventory.Find == nil or invEnum == nil then
@@ -541,16 +555,19 @@ local function tickDivination(now)
 
     for _, loc in ipairs(locs) do
         if loc ~= nil and loc.isValid and loc.coordGrid ~= nil then
-            local cid = loc.configID
-            local pid = loc.parentConfigID
-            local lname = loc.displayName and string.lower(loc.displayName) or ""
+            local cid = constants.SafeField(loc, "configID")
+            local pid = constants.SafeField(loc, "parentConfigID")
+            local rawName = constants.SafeField(loc, "displayName")
+            local lname = rawName and string.lower(tostring(rawName)) or ""
 
             local cfgMatch = crateConfigToColour[cid]
             local colourKey = cfgMatch and cfgMatch.colour or crateParentSet[pid]
+            local isEmpoweredName = string.find(lname, "(empowered)", 1, true) ~= nil
 
             if colourKey == nil then
                 for key, crateDef in pairs(constants.DIVINATION_CRATES) do
-                    if lname == string.lower(crateDef.crateName) then
+                    local baseCrate = string.lower(crateDef.crateName)
+                    if lname == baseCrate or lname == (baseCrate .. " (empowered)") then
                         colourKey = key
                         break
                     end
@@ -559,7 +576,7 @@ local function tickDivination(now)
 
             if colourKey ~= nil then
                 crateCoords[colourKey] = loc.coordGrid
-                if cfgMatch and cfgMatch.empowered then
+                if (cfgMatch and cfgMatch.empowered) or isEmpoweredName then
                     empoweredFromLoc = colourKey
                 end
             end

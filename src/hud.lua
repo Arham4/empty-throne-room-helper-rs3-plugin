@@ -349,12 +349,12 @@ local function computeSecondaryLine(skill, metrics)
         local inv = state.divination
         local cc = inv.colouredCrystalsInInv or {}
         return string.format(
-            "Raw:%d | R:%d B:%d G:%d O:%d | %s",
+            "Raw:%d | R:%d B:%d G:%d Y:%d | %s",
             inv.rawCrystalsInInv or 0,
             cc.red or 0,
             cc.blue or 0,
             cc.green or 0,
-            cc.orange or 0,
+            cc.yellow or 0,
             formatXpRate(metrics.xpPerHour)
         )
     end

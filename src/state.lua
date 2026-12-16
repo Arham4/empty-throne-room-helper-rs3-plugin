@@ -88,7 +88,7 @@ local function initData()
         red = 0,
         blue = 0,
         green = 0,
-        orange = 0,
+        yellow = 0,
     }
     state.divination.lastActivityTime = nil
 

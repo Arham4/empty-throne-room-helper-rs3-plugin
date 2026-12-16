@@ -44,9 +44,9 @@ local COLOUR_VARIANTS = {
         rgba32 = constants.DIVINATION_CRATES.green.rgba32,
         fillRgba32 = 0x42E67036,
     },
-    crate_orange = {
-        rgba32 = constants.DIVINATION_CRATES.orange.rgba32,
-        fillRgba32 = 0xFF942436,
+    crate_yellow = {
+        rgba32 = constants.DIVINATION_CRATES.yellow.rgba32,
+        fillRgba32 = 0xFFD93336,
     },
 }
 
