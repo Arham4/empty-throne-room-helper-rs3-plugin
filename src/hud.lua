@@ -115,6 +115,14 @@ local function getParentBuildLayer()
     if id == nil or id.Component == nil or id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP == nil then
         return nil
     end
+    if ui.Interfaces.GetInterface and id.Interface and id.Interface.TOPLEVEL_V2 then
+        local okIf, iface = pcall(function()
+            return ui.Interfaces:GetInterface(id.Interface.TOPLEVEL_V2)
+        end)
+        if not okIf or iface == nil then
+            return nil
+        end
+    end
     local ok, comp = pcall(function()
         return ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP)
     end)
@@ -210,12 +218,17 @@ local function buildUi()
 
     capRadialBg = makeRect(capGroup, PANEL_WIDTH - 52, 6, 32, 32, constants.HUD_COLOURS.progressTrack, true)
     if ui.RadialProgressOverlay and ui.RadialProgressOverlay.new then
-        local okRad, rad = pcall(ui.RadialProgressOverlay.new, capGroup)
+        local okRad, rad = pcall(function()
+            return ui.RadialProgressOverlay.new(capGroup)
+        end)
         if okRad and rad ~= nil then
             capRadial = rad
             pcall(function()
                 capRadial:SetPos(PANEL_WIDTH - 52, 6)
                 capRadial:SetSize(32, 32)
+                if id and id.StyleSheet and id.StyleSheet.RADIAL_CIRCLE then
+                    capRadial.stylesheetID = id.StyleSheet.RADIAL_CIRCLE
+                end
                 if capRadial.maskSprite ~= nil then
                     capRadial.maskSprite.colour = constants.ToVector4(constants.HUD_COLOURS.progressFill)
                 end
@@ -352,21 +365,41 @@ local function computeSecondaryLine(skill, metrics)
     )
 end
 
+local function isParentInterfaceLoaded()
+    if ui == nil or ui.Interfaces == nil then
+        return false
+    end
+    if ui.Interfaces.GetInterface and id and id.Interface and id.Interface.TOPLEVEL_V2 then
+        local okIf, iface = pcall(function()
+            return ui.Interfaces:GetInterface(id.Interface.TOPLEVEL_V2)
+        end)
+        return okIf and iface ~= nil
+    end
+    return getParentBuildLayer() ~= nil
+end
+
 function hud.SyncPosition()
-    if rootLayer ~= nil then
-        rootLayer:SetPos(state.settings.hudX or 32, state.settings.hudY or 120)
+    if rootLayer ~= nil and isParentInterfaceLoaded() then
+        pcall(function()
+            rootLayer:SetPos(state.settings.hudX or 32, state.settings.hudY or 120)
+        end)
     end
 end
 
 function hud.SyncVisibility()
-    if rootLayer == nil then
+    if rootLayer == nil or not isParentInterfaceLoaded() then
         return
     end
     local shouldShow = (state.zone.inZone == true) or (state.settings.alwaysShowHud == true)
-    rootLayer.hidden = not shouldShow
+    pcall(function()
+        rootLayer.hidden = not shouldShow
+    end)
 end
 
 function hud.Refresh()
+    if not isParentInterfaceLoaded() then
+        return
+    end
     local shouldShow = (state.zone.inZone == true) or (state.settings.alwaysShowHud == true)
     if not shouldShow then
         if rootLayer ~= nil then
@@ -479,7 +512,6 @@ end
 
 function hud.Init()
     hud.Destroy()
-    buildUi()
     hud.Refresh()
 
     local events = {
@@ -515,7 +547,7 @@ function hud.Destroy()
     end
     listenerTokens = {}
 
-    if rootLayer ~= nil then
+    if rootLayer ~= nil and isParentInterfaceLoaded() then
         pcall(function()
             rootLayer:Destroy()
         end)

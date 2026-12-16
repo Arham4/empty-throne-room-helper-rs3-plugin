@@ -126,7 +126,9 @@ local function isShapeRegistered(name)
     if ShapeData == nil or ShapeData.IsRegistered == nil then
         return false
     end
-    local ok, reg = pcall(ShapeData.IsRegistered, name)
+    local ok, reg = pcall(function()
+        return ShapeData.IsRegistered(name)
+    end)
     return ok and reg == true
 end
 
@@ -158,13 +160,17 @@ local function getOrCreateEntity(name)
     end
     local entity = nil
     if ShapeList.GetEntity then
-        local okGet, existing = pcall(ShapeList.GetEntity, name)
+        local okGet, existing = pcall(function()
+            return ShapeList.GetEntity(name)
+        end)
         if okGet and existing ~= nil then
             entity = existing
         end
     end
     if entity == nil and ShapeList.CreateEntity then
-        local okCreate, created = pcall(ShapeList.CreateEntity, name)
+        local okCreate, created = pcall(function()
+            return ShapeList.CreateEntity(name)
+        end)
         if okCreate then
             entity = created
         end
@@ -177,16 +183,30 @@ local function destroyEntityByName(name)
     if ShapeList == nil then
         return
     end
-    if ShapeList.DestroyEntity then
-        pcall(ShapeList.DestroyEntity, name)
-    elseif ShapeList.GetEntity then
-        local okGet, ent = pcall(ShapeList.GetEntity, name)
-        if okGet and ent ~= nil and ent.Destroy then
+    if ShapeList.GetEntity then
+        local okGet, ent = pcall(function()
+            return ShapeList.GetEntity(name)
+        end)
+        if okGet and ent ~= nil then
             pcall(function()
-                ent:Destroy()
+                if ent.Destroy then
+                    ent:Destroy()
+                elseif ShapeList.DestroyEntity then
+                    ShapeList.DestroyEntity(ent)
+                end
             end)
         end
     end
+end
+
+local function isWorldAvailable()
+    if Player and Player.IsAvailable then
+        local ok, avail = pcall(function()
+            return Player.IsAvailable()
+        end)
+        return ok and avail == true
+    end
+    return true
 end
 
 local function applyMarker(name, shapeName, coordGrid, alignMode)
@@ -247,7 +267,7 @@ local function applyMarker(name, shapeName, coordGrid, alignMode)
 end
 
 function world_overlay.Sync()
-    if not state.zone.inZone or not state.settings.showWorldOverlays then
+    if not state.zone.inZone or not state.settings.showWorldOverlays or not isWorldAvailable() then
         world_overlay.DestroyAll()
         return
     end
@@ -307,7 +327,18 @@ function world_overlay.Sync()
 end
 
 function world_overlay.DestroyAll()
-    for _, name in pairs(ENTITY_NAMES) do
+    if next(entityCache) == nil then
+        return
+    end
+    if not isWorldAvailable() then
+        entityCache = {}
+        return
+    end
+    local names = {}
+    for name, _ in pairs(entityCache) do
+        names[#names + 1] = name
+    end
+    for _, name in ipairs(names) do
         destroyEntityByName(name)
     end
     entityCache = {}
@@ -315,7 +346,6 @@ end
 
 function world_overlay.Init()
     world_overlay.Shutdown()
-    registerShapeVariants()
 
     local events = {
         "ZONE_ENTERED",

@@ -26,6 +26,8 @@ local lastOutsideCheckTick = -OUTSIDE_TICK_INTERVAL
 local lastInsideCheckTick = -INSIDE_TICK_INTERVAL
 local lastScopePollTick = -SCOPE_POLL_INTERVAL
 local lastAutosaveTick = 0
+local logicSubscribed = false
+local varSubscribed = false
 local chatSubscribed = false
 local isShutdown = false
 
@@ -33,7 +35,9 @@ local function hasChatPermission()
     if Plugin == nil or Plugin.HasPermission == nil or PluginPermissions == nil or PluginPermissions.chatAccess == nil then
         return false
     end
-    local ok, granted = pcall(Plugin.HasPermission, PluginPermissions.chatAccess)
+    local ok, granted = pcall(function()
+        return Plugin.HasPermission(PluginPermissions.chatAccess)
+    end)
     return ok and granted == true
 end
 
@@ -104,7 +108,9 @@ local function safeInitStep(name, fn)
     if not ok then
         local msg = string.format("[ETR ERROR] %s: %s", name, tostring(err))
         if log ~= nil then
-            pcall(log, msg)
+            pcall(function()
+                log(msg)
+            end)
         elseif print ~= nil then
             print(msg)
         end
@@ -113,6 +119,8 @@ end
 
 local function initialize()
     isShutdown = false
+    logicSubscribed = false
+    varSubscribed = false
     chatSubscribed = false
     lastOutsideCheckTick = -OUTSIDE_TICK_INTERVAL
     lastInsideCheckTick = -INSIDE_TICK_INTERVAL
@@ -122,9 +130,9 @@ local function initialize()
     safeInitStep("storage.LoadAll", storage.LoadAll)
     safeInitStep("detectors.Init", detectors.Init)
     safeInitStep("alerts.Init", alerts.Init)
+    safeInitStep("settings.Init", settings.Init)
     safeInitStep("world_overlay.Init", world_overlay.Init)
     safeInitStep("hud.Init", hud.Init)
-    safeInitStep("settings.Init", settings.Init)
 
     zone.OnExit(function()
         world_overlay.DestroyAll()
@@ -135,6 +143,7 @@ local function initialize()
         if Event.Logic and Event.Logic.Subscribe then
             safeInitStep("Event.Logic.Subscribe", function()
                 Event.Logic.Subscribe(HOOK_LOGIC, onLogicTick)
+                logicSubscribed = true
             end)
         end
         if Event.VarTransmit and Event.VarTransmit.Subscribe then
@@ -144,6 +153,7 @@ local function initialize()
                         detectors.OnVarTransmit(varEvent)
                     end
                 end)
+                varSubscribed = true
             end)
         end
         if hasChatPermission() and Event.ChatMessage and Event.ChatMessage.Subscribe then
@@ -160,7 +170,13 @@ local function initialize()
 
     if constants.DEBUG_DISCOVERY then
         local msg = "[ETR] Initialization complete (DEBUG_DISCOVERY=true)"
-        if log ~= nil then pcall(log, msg) elseif print ~= nil then print(msg) end
+        if log ~= nil then
+            pcall(function()
+                log(msg)
+            end)
+        elseif print ~= nil then
+            print(msg)
+        end
     end
 end
 
@@ -174,16 +190,24 @@ function PluginShutdown()
     pcall(storage.Flush)
 
     if Event then
-        if Event.Logic and Event.Logic.Unsubscribe then
-            pcall(Event.Logic.Unsubscribe, HOOK_LOGIC)
+        if logicSubscribed and Event.Logic and Event.Logic.Unsubscribe then
+            pcall(function()
+                Event.Logic.Unsubscribe(HOOK_LOGIC)
+            end)
         end
-        if Event.VarTransmit and Event.VarTransmit.Unsubscribe then
-            pcall(Event.VarTransmit.Unsubscribe, HOOK_VAR)
+        if varSubscribed and Event.VarTransmit and Event.VarTransmit.Unsubscribe then
+            pcall(function()
+                Event.VarTransmit.Unsubscribe(HOOK_VAR)
+            end)
         end
         if chatSubscribed and Event.ChatMessage and Event.ChatMessage.Unsubscribe then
-            pcall(Event.ChatMessage.Unsubscribe, HOOK_CHAT)
+            pcall(function()
+                Event.ChatMessage.Unsubscribe(HOOK_CHAT)
+            end)
         end
     end
+    logicSubscribed = false
+    varSubscribed = false
     chatSubscribed = false
 
     pcall(zone.ClearCallbacks)
