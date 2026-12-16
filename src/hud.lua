@@ -9,39 +9,53 @@ local storage = require("src/storage")
 
 local hud = {}
 
-local PANEL_WIDTH = 264
-local HEIGHT_WITH_CAP_AND_LETTERS = 178
-local HEIGHT_WITH_CAP_COLLAPSED = 148
-local HEIGHT_MINING_WITH_LETTERS = 132
-local HEIGHT_MINING_COLLAPSED = 102
+local PANEL_WIDTH = 292
+local PAD_X = 12
+local CONTENT_WIDTH = PANEL_WIDTH - (PAD_X * 2)
+local HEIGHT_WITH_CAP_AND_LETTERS = 186
+local HEIGHT_WITH_CAP_COLLAPSED = 154
+local HEIGHT_MINING_WITH_LETTERS = 138
+local HEIGHT_MINING_COLLAPSED = 106
 
 local rootLayer = nil
 local bgRect = nil
 local borderRect = nil
 local headerRect = nil
+local headerDivider = nil
 local titleText = nil
 local pillRect = nil
+local pillBorder = nil
 local pillText = nil
+local statusAccent = nil
 local primaryText = nil
 local secondaryText = nil
 
 local capGroup = nil
 local capBarTrack = nil
+local capBarBorder = nil
 local capBarFill = nil
 local capNumbersText = nil
+local capPctText = nil
 local capEtaText = nil
 
 local lettersGroup = nil
+local lettersDivider = nil
 local lettersHeaderText = nil
 local lettersCollapseBtn = nil
 local letterButtons = {}
 
 local listenerTokens = {}
 
-local function getFont(bold)
+local function getFont(variant)
     if id and id.Font then
-        if bold and id.Font.MUSEO_SANS_15PT_BOLD then
+        if variant == "bold" and id.Font.MUSEO_SANS_15PT_BOLD then
             return id.Font.MUSEO_SANS_15PT_BOLD
+        end
+        if variant == "small_bold" then
+            return id.Font.MUSEO_SANS_13PT_BOLD or id.Font.MUSEO_SANS_13PT_REGULAR or id.Font.MUSEO_SANS_15PT_BOLD
+        end
+        if variant == "small" then
+            return id.Font.MUSEO_SANS_13PT_REGULAR or id.Font.MUSEO_SANS_15PT_REGULAR
         end
         if id.Font.MUSEO_SANS_15PT_REGULAR then
             return id.Font.MUSEO_SANS_15PT_REGULAR
@@ -53,8 +67,8 @@ local function getFont(bold)
     return nil
 end
 
-local function applyFont(textComp, bold)
-    local f = getFont(bold)
+local function applyFont(textComp, variant)
+    local f = getFont(variant)
     if f ~= nil and textComp ~= nil then
         pcall(function()
             textComp.font = f
@@ -130,13 +144,16 @@ local function getParentBuildLayer()
     return nil
 end
 
-local function makeText(parent, x, y, w, h, content, rgba, bold, alignMode)
+local function makeText(parent, x, y, w, h, content, rgba, fontVariant, alignMode)
     local t = ui.Text.new(parent)
     t:SetPos(x, y)
     t:SetSize(w, h)
     t.content = content or ""
     t.colour = constants.ToVector4(rgba or constants.HUD_COLOURS.textPrimary)
-    applyFont(t, bold)
+    pcall(function()
+        t.isShadowed = true
+    end)
+    applyFont(t, fontVariant)
     if alignMode ~= nil and t.AlignTo then
         pcall(function()
             t:AlignTo(alignMode)
@@ -192,37 +209,44 @@ local function buildUi()
     borderRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP_AND_LETTERS, constants.HUD_COLOURS.border, false, 1)
 
     -- Header bar
-    headerRect = makeRect(rootLayer, 1, 1, PANEL_WIDTH - 2, 26, constants.HUD_COLOURS.headerBg, true)
-    titleText = makeText(rootLayer, 10, 5, 142, 18, "Empty Throne Room", constants.HUD_COLOURS.textPrimary, true)
+    headerRect = makeRect(rootLayer, 1, 1, PANEL_WIDTH - 2, 28, constants.HUD_COLOURS.headerBg, true)
+    headerDivider = makeRect(rootLayer, 1, 29, PANEL_WIDTH - 2, 1, constants.HUD_COLOURS.border, true)
+    titleText = makeText(rootLayer, PAD_X, 6, 160, 18, "Empty Throne Room", constants.HUD_COLOURS.textPrimary, "bold")
 
-    pillRect = makeRect(rootLayer, PANEL_WIDTH - 104, 4, 96, 18, constants.HUD_COLOURS.pillBg, true)
+    pillRect = makeRect(rootLayer, PANEL_WIDTH - 106, 5, 96, 19, constants.HUD_COLOURS.pillBg, true)
+    pillBorder = makeRect(rootLayer, PANEL_WIDTH - 106, 5, 96, 19, constants.HUD_COLOURS.border, false, 1)
     local centreAlign = ui.AlignMode and ui.AlignMode.CENTRE or nil
-    pillText = makeText(rootLayer, PANEL_WIDTH - 104, 5, 96, 16, "AGILITY", constants.HUD_COLOURS.textCyan, true, centreAlign)
+    pillText = makeText(rootLayer, PANEL_WIDTH - 106, 6, 96, 17, "AGILITY", constants.HUD_COLOURS.textCyan, "small_bold", centreAlign)
 
     -- Primary & secondary callout
-    primaryText = makeText(rootLayer, 10, 32, PANEL_WIDTH - 20, 20, "Idle", constants.HUD_COLOURS.textPrimary, true)
-    secondaryText = makeText(rootLayer, 10, 52, PANEL_WIDTH - 20, 16, "Session: +0 XP", constants.HUD_COLOURS.textMuted, false)
+    statusAccent = makeRect(rootLayer, PAD_X, 37, 3, 18, constants.HUD_COLOURS.textCyan, true)
+    primaryText = makeText(rootLayer, PAD_X + 9, 36, CONTENT_WIDTH - 9, 20, "Idle", constants.HUD_COLOURS.textPrimary, "bold")
+    secondaryText = makeText(rootLayer, PAD_X, 58, CONTENT_WIDTH, 16, "Session: +0 XP", constants.HUD_COLOURS.textMuted, "small")
 
     -- Cap progress section
     capGroup = ui.Layer.new(rootLayer)
-    capGroup:SetPos(10, 72)
-    capGroup:SetSize(PANEL_WIDTH - 20, 50)
+    capGroup:SetPos(PAD_X, 78)
+    capGroup:SetSize(CONTENT_WIDTH, 48)
 
-    capNumbersText = makeText(capGroup, 0, 0, PANEL_WIDTH - 20, 16, "0 / 800,000 XP (0.0%)", constants.HUD_COLOURS.textPrimary, false)
-    capBarTrack = makeRect(capGroup, 0, 20, PANEL_WIDTH - 20, 10, constants.HUD_COLOURS.progressTrack, true)
-    capBarFill = makeRect(capGroup, 0, 20, 1, 10, constants.HUD_COLOURS.progressFill, true)
+    capNumbersText = makeText(capGroup, 0, 0, CONTENT_WIDTH - 58, 16, "0 / 800,000 XP", constants.HUD_COLOURS.textPrimary, "small")
+    local rightAlign = ui.AlignMode and ui.AlignMode.RIGHT or nil
+    capPctText = makeText(capGroup, CONTENT_WIDTH - 56, 0, 56, 16, "0.0%", constants.HUD_COLOURS.textCyan, "small_bold", rightAlign)
+    capBarTrack = makeRect(capGroup, 0, 19, CONTENT_WIDTH, 9, constants.HUD_COLOURS.progressTrack, true)
+    capBarFill = makeRect(capGroup, 0, 19, 1, 9, constants.HUD_COLOURS.progressFill, true)
     capBarFill.hidden = true
-    capEtaText = makeText(capGroup, 0, 33, PANEL_WIDTH - 20, 16, "ETA: --", constants.HUD_COLOURS.textMuted, false)
+    capBarBorder = makeRect(capGroup, 0, 19, CONTENT_WIDTH, 9, constants.HUD_COLOURS.border, false, 1)
+    capEtaText = makeText(capGroup, 0, 32, CONTENT_WIDTH, 16, "ETA: --", constants.HUD_COLOURS.textMuted, "small")
 
     -- Sentient Letters collapsible MQC strip
     lettersGroup = ui.Layer.new(rootLayer)
-    lettersGroup:SetPos(10, 126)
-    lettersGroup:SetSize(PANEL_WIDTH - 20, 46)
+    lettersGroup:SetPos(PAD_X, 130)
+    lettersGroup:SetSize(CONTENT_WIDTH, 50)
 
-    lettersHeaderText = makeText(lettersGroup, 0, 2, 190, 16, "MQC Sentient Letters (0/4)", constants.HUD_COLOURS.textMuted, false)
+    lettersDivider = makeRect(lettersGroup, 0, 0, CONTENT_WIDTH, 1, constants.HUD_COLOURS.border, true)
+    lettersHeaderText = makeText(lettersGroup, 0, 6, CONTENT_WIDTH - 54, 16, "MQC Sentient Letters (0/4)", constants.HUD_COLOURS.textMuted, "small")
 
     lettersCollapseBtn = ui.Button.new(lettersGroup)
-    lettersCollapseBtn:SetPos(PANEL_WIDTH - 68, 0)
+    lettersCollapseBtn:SetPos(CONTENT_WIDTH - 48, 4)
     lettersCollapseBtn:SetSize(48, 18)
     local btnStyle = getButtonStyle()
     if btnStyle ~= nil then
@@ -238,12 +262,12 @@ local function buildUi()
     end
 
     letterButtons = {}
-    local btnW = 54
+    local btnW = 61
     local gap = 8
     for i, letterDef in ipairs(constants.SENTIENT_LETTERS) do
         local bx = (i - 1) * (btnW + gap)
         local btn = ui.Button.new(lettersGroup)
-        btn:SetPos(bx, 22)
+        btn:SetPos(bx, 26)
         btn:SetSize(btnW, 22)
         if btnStyle ~= nil then
             btn.stylesheetID = btnStyle
@@ -409,6 +433,9 @@ function hud.Refresh()
     local statusMsg, statusColour = computeStatusLine(skill)
     primaryText.content = statusMsg
     primaryText.colour = constants.ToVector4(statusColour)
+    if statusAccent ~= nil then
+        statusAccent.colour = constants.ToVector4(statusColour)
+    end
 
     local metrics = state.GetMetrics(skill)
     secondaryText.content = computeSecondaryLine(skill, metrics)
@@ -418,20 +445,22 @@ function hud.Refresh()
     if showCap then
         local pct = (metrics.progressRatio or 0) * 100
         capNumbersText.content = string.format(
-            "%s / %s XP (%.1f%%)",
+            "%s / %s XP",
             formatNumber(metrics.accruedXp),
-            formatNumber(constants.XP_CAP),
-            pct
+            formatNumber(constants.XP_CAP)
         )
-        local trackW = PANEL_WIDTH - 20
-        local fillW = math.floor(trackW * (metrics.progressRatio or 0))
+        local barColour = metrics.capReached and constants.HUD_COLOURS.progressCap or constants.HUD_COLOURS.progressFill
+        if capPctText ~= nil then
+            capPctText.content = string.format("%.1f%%", pct)
+            capPctText.colour = constants.ToVector4(barColour)
+        end
+        local fillW = math.floor(CONTENT_WIDTH * (metrics.progressRatio or 0))
         if fillW <= 0 then
             capBarFill.hidden = true
         else
             capBarFill.hidden = false
-            capBarFill:SetSize(fillW, 10)
+            capBarFill:SetSize(fillW, 9)
         end
-        local barColour = metrics.capReached and constants.HUD_COLOURS.progressCap or constants.HUD_COLOURS.progressFill
         capBarFill.colour = constants.ToVector4(barColour)
         capEtaText.content = formatEta(metrics.etaSeconds)
     end
@@ -441,8 +470,8 @@ function hud.Refresh()
 
     local totalHeight = showCap and HEIGHT_WITH_CAP_COLLAPSED or HEIGHT_MINING_COLLAPSED
     if showLetters then
-        local lettersY = showCap and 126 or 80
-        lettersGroup:SetPos(10, lettersY)
+        local lettersY = showCap and 130 or 82
+        lettersGroup:SetPos(PAD_X, lettersY)
 
         local doneCount = 0
         for i, entry in ipairs(state.letters) do
@@ -470,7 +499,7 @@ function hud.Refresh()
             totalHeight = showCap and HEIGHT_WITH_CAP_AND_LETTERS or HEIGHT_MINING_WITH_LETTERS
         end
     else
-        totalHeight = showCap and 124 or 78
+        totalHeight = showCap and 130 or 82
     end
 
     rootLayer:SetSize(PANEL_WIDTH, totalHeight)
@@ -525,17 +554,23 @@ function hud.Destroy()
     bgRect = nil
     borderRect = nil
     headerRect = nil
+    headerDivider = nil
     titleText = nil
     pillRect = nil
+    pillBorder = nil
     pillText = nil
+    statusAccent = nil
     primaryText = nil
     secondaryText = nil
     capGroup = nil
     capBarTrack = nil
+    capBarBorder = nil
     capBarFill = nil
     capNumbersText = nil
+    capPctText = nil
     capEtaText = nil
     lettersGroup = nil
+    lettersDivider = nil
     lettersHeaderText = nil
     lettersCollapseBtn = nil
     letterButtons = {}
