@@ -50,14 +50,6 @@ constants.ZONE_BOUNDS = {
             minZ = 12616,
             maxZ = 12658,
         },
-        lower = {
-            name = "Lower Mining Area",
-            level = 2,
-            minX = 2865,
-            maxX = 2884,
-            minZ = 12620,
-            maxZ = 12656,
-        },
     },
     subAreas = {
         divination = {
@@ -71,13 +63,6 @@ constants.ZONE_BOUNDS = {
             level = 2,
             minX = 2839,
             maxX = 2864,
-            minZ = 12620,
-            maxZ = 12656,
-        },
-        mining = {
-            level = 2,
-            minX = 2865,
-            maxX = 2884,
             minZ = 12620,
             maxZ = 12656,
         },
@@ -185,26 +170,6 @@ constants.DIVINATION_CRATES = {
 
 constants.DIVINATION_COLOUR_ORDER = { "red", "blue", "green", "yellow" }
 
--- Dark Animica rocks (4 formations on the eastern Mining side).
-constants.MINING_LOCS = {
-    displayName = "Dark animica rock",
-    searchCenterCoord = { level = 2, worldX = 2877, worldZ = 12637 },
-    searchRange = 14,
-    parentConfigIDs = { 113020, 113021, 113022 },
-    normalConfigIDs = { 113020, 113021, 113022 },
-    normalAnimIDs = { 32535 },
-    rockertunityAnimIDs = { 32536 },
-    rockertunityConfigIDs = {},
-    rockertunitySpotAnimIDs = {},
-    rockertunityNames = { "Rockertunity" },
-    nodes = {
-        { key = "animica_1", label = "North Dark Animica", coord = { level = 2, worldX = 2876, worldZ = 12641 }, parentConfigID = 113020 },
-        { key = "animica_2", label = "NE Dark Animica",    coord = { level = 2, worldX = 2878, worldZ = 12638 }, parentConfigID = 113021 },
-        { key = "animica_3", label = "SE Dark Animica",    coord = { level = 2, worldX = 2878, worldZ = 12637 }, parentConfigID = 113022 },
-        { key = "animica_4", label = "South Dark Animica", coord = { level = 2, worldX = 2876, worldZ = 12634 }, parentConfigID = 113022 },
-    },
-}
-
 -- VarPlayer / VarClient descriptors verified in Phase 0.
 -- Each entry: { domain = "VarPlayer" | "VarClient", id = <int>, name = <string>, scale = <int> }
 constants.VARS = {
@@ -212,9 +177,6 @@ constants.VARS = {
     divinationEmpowered = nil,
     agilityCapXp = { domain = "VarPlayer", id = 6622, name = "FOTG2_DIGSITE_VARP1", scale = 1 },
     divinationCapXp = { domain = "VarPlayer", id = 6623, name = "FOTG2_DIGSITE_VARP2", scale = 1 },
-    miningProgress = { domain = "VarPlayer", id = 8308, name = "MINING_PARENT_9", scale = 1 },
-    miningDamage = { domain = "VarPlayer", id = 8306, name = "MINING_PARENT_DAMAGE_12", scale = 1 },
-    miningCapXp = nil,
 }
 
 -- ============================================================================
@@ -238,12 +200,6 @@ constants.OVERLAY_COLOURS = {
         rgba = { r = 1.00, g = 0.22, b = 0.22, a = 0.88 },
         rgba32 = 0xFF3838E0,
         fillRgba32 = 0xFF383840,
-    },
-    miningRockertunity = {
-        key = "gold",
-        rgba = { r = 1.00, g = 0.84, b = 0.18, a = 0.88 },
-        rgba32 = 0xFFD62EE0,
-        fillRgba32 = 0xFFD62E3D,
     },
 }
 
@@ -269,7 +225,6 @@ constants.HUD_COLOURS = {
 constants.DEFAULT_SETTINGS = {
     enableAgility = true,
     enableDivination = true,
-    enableMining = true,
     showWorldOverlays = true,
     overlaysAlwaysOnTop = true,
     enableSoundAlerts = true,

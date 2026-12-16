@@ -10,7 +10,6 @@ local storage = {}
 local SETTING_TYPES = {
     enableAgility = "bool",
     enableDivination = "bool",
-    enableMining = "bool",
     showWorldOverlays = "bool",
     overlaysAlwaysOnTop = "bool",
     enableSoundAlerts = "bool",

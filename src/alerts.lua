@@ -10,11 +10,9 @@ local alerts = {}
 local ALERT_CONFIG = {
     EMPOWERED_BIKE_CHANGED = { sound = "switch", toggle = "alertOnEmpoweredSwitch", skill = "agility" },
     EMPOWERED_CRYSTAL_CHANGED = { sound = "switch", toggle = "alertOnEmpoweredSwitch", skill = "divination" },
-    ROCKERTUNITY_SPAWNED = { sound = "switch", toggle = "enableMining", skill = "mining" },
     RIDING_WRONG_BIKE = { sound = "idle", toggle = "alertOnWrongNode", skill = "agility" },
     AGILITY_IDLE = { sound = "idle", toggle = "alertOnIdle", skill = "agility" },
     DIVINATION_IDLE = { sound = "idle", toggle = "alertOnIdle", skill = "divination" },
-    MINING_IDLE = { sound = "idle", toggle = "alertOnIdle", skill = "mining" },
     AGILITY_CAP_REACHED = { sound = "idle", toggle = "enableAgility", skill = "agility" },
     DIVINATION_CAP_REACHED = { sound = "idle", toggle = "enableDivination", skill = "divination" },
 }

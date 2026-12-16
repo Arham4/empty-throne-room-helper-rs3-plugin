@@ -218,7 +218,6 @@ function settings.Build(event)
     local leftChecks = {
         { label = "Enable Agility module", key = "enableAgility" },
         { label = "Enable Divination module", key = "enableDivination" },
-        { label = "Enable Mining (Dark Animica)", key = "enableMining" },
         { label = "Show 3D World Overlays", key = "showWorldOverlays" },
         { label = "Overlays Always On Top", key = "overlaysAlwaysOnTop" },
         { label = "Always Show HUD (reposition)", key = "alwaysShowHud" },

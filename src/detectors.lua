@@ -1,6 +1,6 @@
 -- src/detectors.lua
 -- Pure game-state detection layer for Agility (Manual Auto-cycles), Divination
--- (Senntisten Crystals), Mining (Dark Animica rockertunity), and 800k XP cap tracking.
+-- (Senntisten Crystals), and 800k XP cap tracking.
 -- Updates state.lua and emits transition events without touching UI or 3D rendering directly.
 
 local constants = require("src/constants")
@@ -15,9 +15,6 @@ local bikeNormalSet = {}
 local bikeEmpoweredSet = {}
 local crateConfigToColour = {}
 local crateParentSet = {}
-local miningParentSet = {}
-local rockertunityConfigSet = {}
-local rockertunityAnimSet = {}
 local varWhitelist = {}
 
 local lastDiscoveryLogAt = -math.huge
@@ -40,10 +37,6 @@ local function rebuildLookupSets()
             crateParentSet[pid] = colourKey
         end
     end
-
-    miningParentSet = constants.BuildIdSet(constants.MINING_LOCS.parentConfigIDs)
-    rockertunityConfigSet = constants.BuildIdSet(constants.MINING_LOCS.rockertunityConfigIDs)
-    rockertunityAnimSet = constants.BuildIdSet(constants.MINING_LOCS.rockertunityAnimIDs)
 
     varWhitelist = {}
     for varKey, varDesc in pairs(constants.VARS) do
@@ -210,7 +203,6 @@ local function syncCapVars()
     local pairsToCheck = {
         { skill = "agility", varDesc = constants.VARS.agilityCapXp },
         { skill = "divination", varDesc = constants.VARS.divinationCapXp },
-        { skill = "mining", varDesc = constants.VARS.miningCapXp },
     }
     for _, item in ipairs(pairsToCheck) do
         if item.varDesc ~= nil then
@@ -671,125 +663,6 @@ local function tickDivination(now)
 end
 
 -- ============================================================================
--- Mining Detector (Dark Animica - Optional Module)
--- ============================================================================
-local function tickMining(now)
-    if not state.settings.enableMining then
-        if #state.mining.activeRockertunityCoords > 0 then
-            state.mining.activeRockertunityCoords = {}
-            state.mining.activeRockertunityKeys = {}
-            state.Emit("MINING_STATE_CHANGED", state.mining)
-        end
-        return
-    end
-
-    if state.zone.subArea ~= "mining" then
-        return
-    end
-
-    local minState = state.mining
-    local prevIdle = minState.isIdle
-
-    local miningEnum = SkillType and SkillType.MINING or nil
-    local curXp = readSkillXp(miningEnum)
-    if curXp ~= nil then
-        if minState.lastXpValue ~= nil and curXp > minState.lastXpValue then
-            local delta = curXp - minState.lastXpValue
-            state.RecordXpGain("mining", delta, now)
-        end
-        minState.lastXpValue = curXp
-    end
-
-    local locs = queryNearbyLocs(
-        constants.MINING_LOCS.searchCenterCoord,
-        constants.MINING_LOCS.searchRange,
-        nil
-    )
-
-    local rockCoords = {}
-    local newRockertunities = {}
-    local newKeys = {}
-
-    for _, loc in ipairs(locs) do
-        local isValid = constants.SafeField(loc, "isValid")
-        local cg = isValid and constants.SafeField(loc, "coordGrid") or nil
-        if cg ~= nil then
-            local cid = constants.SafeField(loc, "configID")
-            local pid = constants.SafeField(loc, "parentConfigID")
-            local rawName = constants.SafeField(loc, "displayName")
-            local lname = rawName and string.lower(tostring(rawName)) or ""
-            local anim = constants.SafeField(loc, "currentAnimation")
-            local animId = anim and (constants.SafeField(anim, "id") or constants.SafeField(anim, "ID")) or nil
-
-            local isDarkAnimica = miningParentSet[pid] or miningParentSet[cid]
-                or lname == string.lower(constants.MINING_LOCS.displayName)
-            if isDarkAnimica then
-                rockCoords[#rockCoords + 1] = cg
-            end
-
-            local isRockertunity = (isDarkAnimica and animId ~= nil and rockertunityAnimSet[animId] == true)
-                or (rockertunityConfigSet[cid] == true)
-            if not isRockertunity then
-                for _, rName in ipairs(constants.MINING_LOCS.rockertunityNames) do
-                    if string.find(lname, string.lower(rName), 1, true) ~= nil then
-                        isRockertunity = true
-                        break
-                    end
-                end
-            end
-
-            if isRockertunity then
-                local ckey = constants.CoordKey(cg)
-                if ckey ~= nil and not newKeys[ckey] then
-                    newKeys[ckey] = true
-                    newRockertunities[#newRockertunities + 1] = cg
-                end
-            end
-        end
-    end
-
-    -- Detect newly spawned rockertunity compared to previous scan
-    local spawned = false
-    for ckey, _ in pairs(newKeys) do
-        if not minState.activeRockertunityKeys[ckey] then
-            spawned = true
-            break
-        end
-    end
-
-    local listChanged = spawned
-    if not listChanged then
-        for ckey, _ in pairs(minState.activeRockertunityKeys) do
-            if not newKeys[ckey] then
-                listChanged = true
-                break
-            end
-        end
-    end
-
-    minState.activeRockertunityCoords = newRockertunities
-    minState.activeRockertunityKeys = newKeys
-
-    local idleThreshold = tonumber(state.settings.idleThresholdSeconds) or 8
-    if minState.lastActivityTime ~= nil and (now - minState.lastActivityTime) >= idleThreshold then
-        minState.isIdle = true
-    else
-        minState.isIdle = false
-    end
-
-    if spawned then
-        state.Emit("ROCKERTUNITY_SPAWNED", { coords = newRockertunities })
-    end
-    if minState.isIdle and not prevIdle and not minState.idleAlerted then
-        minState.idleAlerted = true
-        state.Emit("MINING_IDLE", { idleSeconds = now - minState.lastActivityTime })
-    end
-    if listChanged or minState.isIdle ~= prevIdle then
-        state.Emit("MINING_STATE_CHANGED", minState)
-    end
-end
-
--- ============================================================================
 -- Phase 0 Discovery Helper (Active ONLY when constants.DEBUG_DISCOVERY == true)
 -- ============================================================================
 local function emitDiscovery(msg)
@@ -852,9 +725,7 @@ local function runDiscoverySnapshot(now, playerEntity)
                     local lower = string.lower(tostring(dName))
                     if string.find(lower, "cycle", 1, true)
                         or string.find(lower, "crystal", 1, true)
-                        or string.find(lower, "animica", 1, true)
-                        or string.find(lower, "refinatrix", 1, true)
-                        or string.find(lower, "rockertunity", 1, true) then
+                        or string.find(lower, "refinatrix", 1, true) then
                         local _, lx, lz = constants.CoordToWorld(loc.coordGrid)
                         emitDiscovery(string.format(
                             "[ETR DISCOVERY] Loc name='%s' configID=%s parentConfigID=%s world=(%s,%s)",
@@ -883,7 +754,6 @@ function detectors.Init()
     if SkillType then
         state.agility.lastXpValue = readSkillXp(SkillType.AGILITY)
         state.divination.lastXpValue = readSkillXp(SkillType.DIVINATION)
-        state.mining.lastXpValue = readSkillXp(SkillType.MINING)
     end
 end
 
@@ -911,7 +781,6 @@ function detectors.Tick(nowSeconds)
     syncCapVars()
     tickAgility(now, playerEntity)
     tickDivination(now)
-    tickMining(now)
 
     state.Emit("STATE_UPDATED", { reason = "tick" })
 end
@@ -951,13 +820,7 @@ function detectors.OnVarTransmit(varTransmitEvent)
         tickAgility(state.nowSeconds, getLocalPlayer())
     elseif mappedKey == "divinationEmpowered" then
         tickDivination(state.nowSeconds)
-    elseif mappedKey == "miningProgress" or mappedKey == "miningDamage" then
-        if state.zone.subArea == "mining" then
-            state.mining.lastActivityTime = state.nowSeconds
-            state.mining.isIdle = false
-            state.mining.idleAlerted = false
-        end
-    elseif mappedKey == "agilityCapXp" or mappedKey == "divinationCapXp" or mappedKey == "miningCapXp" then
+    elseif mappedKey == "agilityCapXp" or mappedKey == "divinationCapXp" then
         syncCapVars()
     end
     state.Emit("STATE_UPDATED", { reason = "var", key = mappedKey })

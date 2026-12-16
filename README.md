@@ -12,8 +12,6 @@ A strictly read-only RuneScape 3 Client Plugin (Lua 5.4.8) that assists players 
   - Displays the active empowered crystal colour (`Red`, `Blue`, `Green`, `Yellow`) and backpack crystal counts (`Raw`, `R`, `B`, `G`, `Y`) in the HUD.
   - Highlights the currently empowered crate with a full-tile outline + elevated beacon, and marks any other crates matching coloured crystals in your inventory with a distinct ground-only diamond.
   - Tracks live XP/hr, ETA, and exact 800,000 XP cap progress from `VarPlayer.FOTG2_DIGSITE_VARP2`.
-- **Mining (Dark Animica — Optional):**
-  - Enabled by default (toggleable in Settings) to highlight Rockertunity spawns on the 4 Dark animica rocks.
 - **Draggable HUD & Settings Panel:**
   - Automatically appears inside The Empty Throne Room and cleans up all HUD and 3D overlays immediately on exit.
   - Configurable in Plugin Hub Settings (master sound toggle, per-event toggles, volume, cooldown, idle threshold, overlay depth mode, and HUD preview toggle).
@@ -52,7 +50,7 @@ No permissions are required (`requiredPermissions: []`). Optional permissions:
 - `src/state.lua` — Reactive state store, pub/sub bus, and rolling-window XP/hr + ETA metrics
 - `src/storage.lua` — Typed `PersistentDB` persistence wrapper
 - `src/zone.lua` — `CoordGrid` bounds and sub-area detection
-- `src/detectors.lua` — Agility, Divination, Mining, VarPlayer, and read-only chat detectors
+- `src/detectors.lua` — Agility, Divination, VarPlayer, and read-only chat detectors
 - `src/world_overlay.lua` — 3D `ShapeData` / `ShapeEntity` tile, diamond, and beacon overlays
 - `src/hud.lua` — Draggable `TOPLEVEL_V2` HUD overlay
 - `src/alerts.lua` — Skill-scoped `.ogg` audio alert controller with cooldowns

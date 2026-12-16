@@ -12,8 +12,7 @@ local hud = {}
 local PANEL_WIDTH = 292
 local PAD_X = 12
 local CONTENT_WIDTH = PANEL_WIDTH - (PAD_X * 2)
-local HEIGHT_WITH_CAP = 132
-local HEIGHT_MINING = 82
+local PANEL_HEIGHT = 132
 
 local rootLayer = nil
 local bgRect = nil
@@ -176,7 +175,7 @@ local function buildUi()
     end
 
     rootLayer = ui.Layer.new(parent)
-    rootLayer:SetSize(PANEL_WIDTH, HEIGHT_WITH_CAP)
+    rootLayer:SetSize(PANEL_WIDTH, PANEL_HEIGHT)
     rootLayer:SetPos(state.settings.hudX or 32, state.settings.hudY or 120)
 
     if rootLayer.dragConfig ~= nil then
@@ -272,16 +271,6 @@ local function computeStatusLine(skill)
             return "Empowered: " .. colourLabel .. " Crystal", rgba
         end
         return "Divination: Waiting for crystal...", constants.HUD_COLOURS.textMuted
-    elseif skill == "mining" then
-        local m = state.mining
-        local count = #(m.activeRockertunityCoords or {})
-        if count > 0 then
-            return string.format("ROCKERTUNITY ACTIVE (%d)", count), constants.HUD_COLOURS.textAmber
-        end
-        if m.isIdle then
-            return "IDLE - Mine Dark Animica", constants.HUD_COLOURS.textAmber
-        end
-        return "Mining Dark Animica", constants.HUD_COLOURS.textCyan
     end
 
     return "Ready in The Empty Throne Room", constants.HUD_COLOURS.textMuted
@@ -367,9 +356,6 @@ function hud.Refresh()
     elseif skill == "divination" then
         pillText.content = "DIVINATION"
         pillText.colour = constants.ToVector4(constants.HUD_COLOURS.textCyan)
-    elseif skill == "mining" then
-        pillText.content = "MINING"
-        pillText.colour = constants.ToVector4(constants.HUD_COLOURS.textAmber)
     else
         pillText.content = "THRONE"
         pillText.colour = constants.ToVector4(constants.HUD_COLOURS.textMuted)
@@ -385,36 +371,31 @@ function hud.Refresh()
     local metrics = state.GetMetrics(skill)
     secondaryText.content = computeSecondaryLine(skill, metrics)
 
-    local showCap = (skill == "agility" or skill == "divination")
-    capGroup.hidden = not showCap
-    if showCap then
-        local pct = (metrics.progressRatio or 0) * 100
-        capNumbersText.content = string.format(
-            "%s / %s XP",
-            formatNumber(metrics.accruedXp),
-            formatNumber(constants.XP_CAP)
-        )
-        local barColour = metrics.capReached and constants.HUD_COLOURS.progressCap or constants.HUD_COLOURS.progressFill
-        if capPctText ~= nil then
-            capPctText.content = string.format("%.1f%%", pct)
-            capPctText.colour = constants.ToVector4(barColour)
-        end
-        local fillW = math.floor(CONTENT_WIDTH * (metrics.progressRatio or 0))
-        if fillW <= 0 then
-            capBarFill.hidden = true
-        else
-            capBarFill.hidden = false
-            capBarFill:SetSize(fillW, 9)
-        end
-        capBarFill.colour = constants.ToVector4(barColour)
-        capEtaText.content = formatEta(metrics.etaSeconds)
+    capGroup.hidden = false
+    local pct = (metrics.progressRatio or 0) * 100
+    capNumbersText.content = string.format(
+        "%s / %s XP",
+        formatNumber(metrics.accruedXp),
+        formatNumber(constants.XP_CAP)
+    )
+    local barColour = metrics.capReached and constants.HUD_COLOURS.progressCap or constants.HUD_COLOURS.progressFill
+    if capPctText ~= nil then
+        capPctText.content = string.format("%.1f%%", pct)
+        capPctText.colour = constants.ToVector4(barColour)
     end
+    local fillW = math.floor(CONTENT_WIDTH * (metrics.progressRatio or 0))
+    if fillW <= 0 then
+        capBarFill.hidden = true
+    else
+        capBarFill.hidden = false
+        capBarFill:SetSize(fillW, 9)
+    end
+    capBarFill.colour = constants.ToVector4(barColour)
+    capEtaText.content = formatEta(metrics.etaSeconds)
 
-    local totalHeight = showCap and HEIGHT_WITH_CAP or HEIGHT_MINING
-
-    rootLayer:SetSize(PANEL_WIDTH, totalHeight)
-    bgRect:SetSize(PANEL_WIDTH, totalHeight)
-    borderRect:SetSize(PANEL_WIDTH, totalHeight)
+    rootLayer:SetSize(PANEL_WIDTH, PANEL_HEIGHT)
+    bgRect:SetSize(PANEL_WIDTH, PANEL_HEIGHT)
+    borderRect:SetSize(PANEL_WIDTH, PANEL_HEIGHT)
 end
 
 function hud.Init()

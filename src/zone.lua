@@ -108,13 +108,11 @@ function zone.EvaluateCoord(coordGrid)
         subArea = "agility"
     elseif pointInBox(level, wx, wz, subAreas.divination) then
         subArea = "divination"
-    elseif pointInBox(level, wx, wz, subAreas.mining) then
-        subArea = "mining"
     end
 
     local inZone = subArea ~= "none"
-    if not inZone and bounds.floors then
-        if pointInBox(level, wx, wz, bounds.floors.ground) or pointInBox(level, wx, wz, bounds.floors.lower) then
+    if not inZone and bounds.floors and bounds.floors.ground then
+        if pointInBox(level, wx, wz, bounds.floors.ground) then
             inZone = true
         end
     end
@@ -145,8 +143,6 @@ function zone.Update()
         state.activeSkill = "agility"
     elseif subArea == "divination" and state.settings.enableDivination then
         state.activeSkill = "divination"
-    elseif subArea == "mining" and state.settings.enableMining then
-        state.activeSkill = "mining"
     elseif not inZone then
         -- Keep last selected skill metric readable when previewing HUD outside zone.
         if state.activeSkill == nil or state.activeSkill == "none" then

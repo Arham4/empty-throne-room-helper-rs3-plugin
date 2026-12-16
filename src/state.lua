@@ -76,12 +76,6 @@ local function initData()
         yellow = 0,
     }
     state.divination.lastActivityTime = nil
-
-    state.mining = makeSkillState()
-    state.mining.activeRockertunityCoords = {}
-    state.mining.activeRockertunityKeys = {}
-    state.mining.onRock = false
-    state.mining.lastActivityTime = nil
 end
 
 initData()
@@ -132,8 +126,6 @@ function state.GetSkillState(skillKey)
         return state.agility
     elseif skillKey == "divination" then
         return state.divination
-    elseif skillKey == "mining" then
-        return state.mining
     end
     return nil
 end
@@ -207,7 +199,7 @@ end
 
 function state.ResetSession(nowSeconds)
     local now = nowSeconds or state.nowSeconds or 0
-    for _, key in ipairs({ "agility", "divination", "mining" }) do
+    for _, key in ipairs({ "agility", "divination" }) do
         local sk = state.GetSkillState(key)
         -- Preserve accrued baseline by rolling current session XP into baseline before clearing session.
         if sk.varCapXp == nil and sk.sessionXp > 0 then

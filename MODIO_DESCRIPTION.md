@@ -7,7 +7,7 @@
 - **Plugin name (1–50 ASCII chars, matches `plugin.json` `name`):**
   `Empty Throne Room Helper`
 - **Summary (10–150 ASCII chars; do not repeat name or start with "This plugin..."):**
-  `Read-only 3D highlights, audio alerts, and 800k XP cap tracking for Agility bikes, Divination crystals, and Dark animica rocks.`
+  `Read-only 3D highlights, audio alerts, and 800k XP cap tracking for Agility bikes and Divination crystals in the Throne Room.`
 - **Plugin listing image:** 16:9 PNG, minimum `512x288` (scales down to `112x63` in the Plugin Hub browser).
 - **Tags:** Select category tags plus required permission tags for `chatAccess` and `trackingAccess`.
 - **Platforms:** Select Windows, Linux, and macOS (exclude Source).
@@ -21,7 +21,6 @@
 
 - **Agility (Manual Auto-cycles):** Highlights the currently empowered bike in 3D world space, alerts you if empowerment shifts or you are pedaling a non-empowered bike / idle, and tracks live XP/hr, ETA, and 800,000 XP cap progress from `FOTG2_DIGSITE_VARP1`.
 - **Divination (Senntisten Crystals):** Displays the active empowered crystal colour and backpack counts in the HUD, highlights the matching deposit crate (plus non-empowered crates whose coloured crystals you hold in your inventory), alerts on rotation, and tracks remaining 800,000 XP cap progress from `FOTG2_DIGSITE_VARP2`.
-- **Mining (Dark Animica — Optional):** Highlights active rockertunity spawns on the 4 Dark animica formations and alerts when mining goes idle (can be toggled in Settings).
 
 This plugin is 100% read-only: it never automates gameplay, simulates input, sends server actions, or predicts hidden game state.
 

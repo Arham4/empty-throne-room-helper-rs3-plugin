@@ -14,14 +14,6 @@ local ENTITY_NAMES = {
     primaryBeacon = "etr_primary_beacon",
     warningTile = "etr_warning_tile",
     warningBeacon = "etr_warning_beacon",
-    mining1 = "etr_mining_rock_1",
-    mining2 = "etr_mining_rock_2",
-    mining3 = "etr_mining_rock_3",
-    mining4 = "etr_mining_rock_4",
-    miningBeacon1 = "etr_mining_beacon_1",
-    miningBeacon2 = "etr_mining_beacon_2",
-    miningBeacon3 = "etr_mining_beacon_3",
-    miningBeacon4 = "etr_mining_beacon_4",
     invCrateRed = "etr_inv_crate_red",
     invCrateBlue = "etr_inv_crate_blue",
     invCrateGreen = "etr_inv_crate_green",
@@ -35,18 +27,10 @@ local INV_CRATE_ENTITIES = {
     yellow = ENTITY_NAMES.invCrateYellow,
 }
 
-local MINING_ENTITY_POOL = {
-    { tile = ENTITY_NAMES.mining1, beacon = ENTITY_NAMES.miningBeacon1 },
-    { tile = ENTITY_NAMES.mining2, beacon = ENTITY_NAMES.miningBeacon2 },
-    { tile = ENTITY_NAMES.mining3, beacon = ENTITY_NAMES.miningBeacon3 },
-    { tile = ENTITY_NAMES.mining4, beacon = ENTITY_NAMES.miningBeacon4 },
-}
-
 local COLOUR_VARIANTS = {
     cyan = constants.OVERLAY_COLOURS.empoweredTarget,
     green = constants.OVERLAY_COLOURS.empoweredActive,
     red = constants.OVERLAY_COLOURS.warningWrongNode,
-    gold = constants.OVERLAY_COLOURS.miningRockertunity,
     crate_red = {
         rgba32 = constants.DIVINATION_CRATES.red.rgba32,
         fillRgba32 = 0xF5474736,
@@ -383,20 +367,6 @@ function world_overlay.Sync()
             end
         end
     end
-
-    -- Mining Rockertunity markers (tile outline + elevated gold beacon)
-    local rockCoords = (state.settings.enableMining and state.zone.subArea == "mining")
-        and state.mining.activeRockertunityCoords or {}
-    for idx, pair in ipairs(MINING_ENTITY_POOL) do
-        local coord = rockCoords[idx]
-        if coord ~= nil then
-            applyMarker(pair.tile, "etr_tile_outline_gold", coord, modelAlign)
-            applyMarker(pair.beacon, "etr_beacon_ring_gold", coord, noneAlign)
-        else
-            destroyEntityByName(pair.tile)
-            destroyEntityByName(pair.beacon)
-        end
-    end
 end
 
 function world_overlay.DestroyAll()
@@ -426,7 +396,6 @@ function world_overlay.Init()
         "SUBAREA_CHANGED",
         "AGILITY_STATE_CHANGED",
         "DIVINATION_STATE_CHANGED",
-        "MINING_STATE_CHANGED",
         "SETTINGS_CHANGED",
     }
     for _, evName in ipairs(events) do
