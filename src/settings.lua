@@ -13,6 +13,7 @@ local isSubscribed = false
 local settingsRoot = nil
 local manualStatusText = nil
 local permStatusText = nil
+local calStatusText = nil
 
 local function getFont()
     if id and id.Font and id.Font.MUSEO_SANS_15PT_REGULAR then
@@ -65,7 +66,7 @@ end
 local function updateStatusTexts()
     if manualStatusText ~= nil then
         manualStatusText.content = string.format(
-            "Accrued -> Agi: %s / 800k  |  Div: %s / 800k",
+            "Cap -> Agi: %s | Div: %s / 800k",
             formatNum(state.agility.accruedXp),
             formatNum(state.divination.accruedXp)
         )
@@ -73,13 +74,15 @@ local function updateStatusTexts()
     if permStatusText ~= nil then
         local chatOk = hasPermission(PluginPermissions and PluginPermissions.chatAccess)
         local trackOk = hasPermission(PluginPermissions and PluginPermissions.trackingAccess)
-        local calStatus = constants.ZONE_BOUNDS.verified and "Verified" or "Phase 0 Uncalibrated"
         permStatusText.content = string.format(
-            "chatAccess: %s  |  trackingAccess: %s  |  Bounds: %s",
+            "Chat: %s | Tracking: %s",
             chatOk and "Granted" or "Declined",
-            trackOk and "Granted" or "Declined",
-            calStatus
+            trackOk and "Granted" or "Declined"
         )
+    end
+    if calStatusText ~= nil then
+        local calStatus = constants.ZONE_BOUNDS.verified and "Verified" or "Uncalibrated"
+        calStatusText.content = string.format("Zone Calibration: %s", calStatus)
     end
 end
 
@@ -133,8 +136,8 @@ local function addSlider(parent, x, y, w, titlePrefix, unitSuffix, minV, maxV, s
         end)
         if okSlider and slider ~= nil then
             pcall(function()
-                slider:SetPos(x, y + 18)
-                slider:SetSize(w, 24)
+                slider:SetPos(x, y + 16)
+                slider:SetSize(w, 22)
                 local s = styleId("SLIDER_DEFAULT")
                 if s ~= nil then
                     slider.stylesheetID = s
@@ -205,9 +208,9 @@ function settings.Build(event)
 
     settingsRoot = ui.Layer.new(parent)
     settingsRoot:SetPos(0, 0)
-    settingsRoot:SetSize(560, 410)
+    settingsRoot:SetSize(560, 298)
 
-    -- Left Column: Modules, Overlays, and HUD Options
+    -- Left Column: Modules, Overlays, Actions, and Status
     local lx = 10
     local lw = 256
     addLabel(settingsRoot, lx, 6, lw, 18, "Modules & Overlays", constants.HUD_COLOURS.textCyan)
@@ -221,16 +224,16 @@ function settings.Build(event)
         { label = "Always Show HUD (reposition)", key = "alwaysShowHud" },
     }
     for idx, item in ipairs(leftChecks) do
-        addCheck(settingsRoot, lx, 28 + (idx - 1) * 30, lw, 26, item.label, item.key)
+        addCheck(settingsRoot, lx, 26 + (idx - 1) * 25, lw, 23, item.label, item.key)
     end
 
-    -- Left Column Bottom: Action Buttons
-    addButton(settingsRoot, lx, 250, 124, 28, "Reset Session XP/hr", "etr_btn_reset_session", function()
+    -- Left Column: Action Buttons
+    addButton(settingsRoot, lx, 184, 124, 26, "Reset Session XP/hr", "etr_btn_reset_session", function()
         state.ResetSession(state.nowSeconds)
         updateStatusTexts()
     end)
 
-    addButton(settingsRoot, lx + 132, 250, 124, 28, "Reset HUD Position", "etr_btn_reset_hud", function()
+    addButton(settingsRoot, lx + 132, 184, 124, 26, "Reset HUD Position", "etr_btn_reset_hud", function()
         storage.SaveSetting("hudX", constants.DEFAULT_SETTINGS.hudX)
         storage.SaveSetting("hudY", constants.DEFAULT_SETTINGS.hudY)
         state.Emit("HUD_POSITION_CHANGED", {
@@ -239,7 +242,12 @@ function settings.Build(event)
         })
     end)
 
-    -- Right Column: Audio Alerts, Sliders, and Manual XP Cap Offset
+    -- Left Column Bottom: Status Readouts (cap XP now auto-synced via VarPlayer)
+    manualStatusText = addLabel(settingsRoot, lx, 224, lw, 18, "", constants.HUD_COLOURS.textMuted)
+    permStatusText = addLabel(settingsRoot, lx, 246, lw, 18, "", constants.HUD_COLOURS.textMuted)
+    calStatusText = addLabel(settingsRoot, lx, 268, lw, 18, "", constants.HUD_COLOURS.textMuted)
+
+    -- Right Column: Audio Alerts & Timing Sliders (56px pitch leaves room for slider tick labels)
     local rx = 284
     local rw = 264
     addLabel(settingsRoot, rx, 6, rw, 18, "Alerts & Timing", constants.HUD_COLOURS.textCyan)
@@ -251,64 +259,13 @@ function settings.Build(event)
         { label = "Alert on Idle", key = "alertOnIdle" },
     }
     for idx, item in ipairs(rightChecks) do
-        addCheck(settingsRoot, rx, 28 + (idx - 1) * 28, rw, 24, item.label, item.key)
+        addCheck(settingsRoot, rx, 26 + (idx - 1) * 25, rw, 23, item.label, item.key)
     end
 
-    addSlider(settingsRoot, rx, 146, rw, "Alert Volume", "%", 0, 100, "alertVolume")
-    addSlider(settingsRoot, rx, 192, rw, "Idle Threshold", "s", 4, 20, "idleThresholdSeconds")
-    addSlider(settingsRoot, rx, 238, rw, "Alert Cooldown", "s", 1, 15, "alertCooldownSeconds")
+    addSlider(settingsRoot, rx, 132, rw, "Alert Volume", "%", 0, 100, "alertVolume")
+    addSlider(settingsRoot, rx, 188, rw, "Idle Threshold", "s", 4, 20, "idleThresholdSeconds")
+    addSlider(settingsRoot, rx, 244, rw, "Alert Cooldown", "s", 1, 15, "alertCooldownSeconds")
 
-    -- Manual XP Cap Offset (fallback when cap VarPlayer is unavailable)
-    addLabel(settingsRoot, rx, 290, rw, 16, "Manual 800k Cap Baseline XP", constants.HUD_COLOURS.textCyan)
-    local offsetInput = nil
-    if ui.InputField and ui.InputField.new then
-        local okIn, fld = pcall(function()
-            return ui.InputField.new(settingsRoot)
-        end)
-        if okIn and fld ~= nil then
-            offsetInput = fld
-            pcall(function()
-                offsetInput:SetPos(rx, 310)
-                offsetInput:SetSize(130, 26)
-                local inStyle = styleId("INPUT_DEFAULT")
-                if inStyle ~= nil then
-                    offsetInput.stylesheetID = inStyle
-                end
-                if offsetInput.Setup and ui.TextContentVisibilityMode and ui.InputFieldFilterMode then
-                    offsetInput:Setup(
-                        ui.TextContentVisibilityMode.VISIBLE,
-                        ui.InputFieldFilterMode.NUMERIC or ui.InputFieldFilterMode.NUMBERS or ui.InputFieldFilterMode.NONE,
-                        7
-                    )
-                end
-                offsetInput.emptyText = "0 - 800000"
-                offsetInput.content = tostring(math.floor(state.agility.accruedXp or 0))
-            end)
-        end
-    end
-
-    local function applyOffsetFor(skillKey)
-        if offsetInput == nil then
-            return
-        end
-        local parsed = tonumber(offsetInput.content)
-        if parsed ~= nil then
-            state.SetBaselineXp(skillKey, parsed)
-            storage.SaveProgress()
-            updateStatusTexts()
-        end
-    end
-
-    addButton(settingsRoot, rx + 136, 310, 62, 26, "Set Agi", "etr_btn_set_agi_cap", function()
-        applyOffsetFor("agility")
-    end)
-    addButton(settingsRoot, rx + 202, 310, 62, 26, "Set Div", "etr_btn_set_div_cap", function()
-        applyOffsetFor("divination")
-    end)
-
-    -- Footer Status Readouts
-    manualStatusText = addLabel(settingsRoot, lx, 348, 538, 18, "", constants.HUD_COLOURS.textMuted)
-    permStatusText = addLabel(settingsRoot, lx, 372, 538, 22, "", constants.HUD_COLOURS.textMuted)
     updateStatusTexts()
 end
 
@@ -337,6 +294,7 @@ function settings.Destroy()
     settingsRoot = nil
     manualStatusText = nil
     permStatusText = nil
+    calStatusText = nil
 end
 
 return settings
