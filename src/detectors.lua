@@ -417,7 +417,8 @@ local function tickAgility(now, playerEntity)
     local empoweredRotated = false
 
     if ag.empoweredBikeKey ~= prevEmpoweredKey and ag.empoweredBikeKey ~= nil then
-        ag.wrongBikeAlerted = false
+        -- Avoid firing RIDING_WRONG_BIKE immediately after a switch chime if already riding.
+        ag.wrongBikeAlerted = ag.isRiding == true
         changed = true
         if prevEmpoweredKey ~= nil and inAgilityArea then
             empoweredRotated = true
