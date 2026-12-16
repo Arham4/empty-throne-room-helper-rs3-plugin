@@ -308,6 +308,22 @@ constants.DEFAULT_SETTINGS = {
 -- Pure Helper Utilities
 -- ============================================================================
 
+function constants.SafeField(obj, field)
+    if obj == nil then
+        return nil
+    end
+    if type(obj) == "table" then
+        return obj[field]
+    end
+    local ok, val = pcall(function()
+        return obj[field]
+    end)
+    if ok then
+        return val
+    end
+    return nil
+end
+
 function constants.ToVector4(rgba)
     local r = rgba and rgba.r or 1.0
     local g = rgba and rgba.g or 1.0
@@ -328,10 +344,12 @@ function constants.CoordFromWorld(level, worldX, worldZ)
     local lx = worldX % 64
     local lz = worldZ % 64
     if CoordGrid and CoordGrid.new then
-        return CoordGrid:new(level, msX, msZ, lx, lz)
+        return CoordGrid.new(level, msX, msZ, lx, lz)
     end
     return {
         level = level,
+        x = worldX,
+        z = worldZ,
         mapSquareX = msX,
         mapSquareZ = msZ,
         localX = lx,
@@ -345,17 +363,25 @@ function constants.CoordToWorld(cg)
     if cg == nil then
         return nil, nil, nil
     end
-    if cg.worldX ~= nil and cg.worldZ ~= nil then
-        return cg.level or 0, cg.worldX, cg.worldZ
+    local level = constants.SafeField(cg, "level") or 0
+    local x = constants.SafeField(cg, "x")
+    local z = constants.SafeField(cg, "z")
+    if x ~= nil and z ~= nil then
+        return level, x, z
     end
-    local msX = cg.mapSquareX
-    local msZ = cg.mapSquareZ
-    local lx = cg.localX
-    local lz = cg.localZ
+    local wx = constants.SafeField(cg, "worldX")
+    local wz = constants.SafeField(cg, "worldZ")
+    if wx ~= nil and wz ~= nil then
+        return level, wx, wz
+    end
+    local msX = constants.SafeField(cg, "mapSquareX")
+    local msZ = constants.SafeField(cg, "mapSquareZ")
+    local lx = constants.SafeField(cg, "localX")
+    local lz = constants.SafeField(cg, "localZ")
     if msX == nil or msZ == nil or lx == nil or lz == nil then
         return nil, nil, nil
     end
-    return cg.level or 0, (msX * 64) + lx, (msZ * 64) + lz
+    return level, (msX * 64) + lx, (msZ * 64) + lz
 end
 
 function constants.CoordsEqual(a, b)

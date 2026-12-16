@@ -77,17 +77,17 @@ local function buildTileOutlineShape(lineRgba32, fillRgba32)
         makeVec3(inner, y, inner),   -- 6
         makeVec3(-inner, y, inner),  -- 7
     }
-    shape.colours = {
+    shape.rgba = {
         lineRgba32, lineRgba32, lineRgba32, lineRgba32,
         fillRgba32, fillRgba32, fillRgba32, fillRgba32,
     }
     shape.lines = {
-        { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 },
-        { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 4 },
+        0, 1, 1, 2, 2, 3, 3, 0,
+        4, 5, 5, 6, 6, 7, 7, 4,
     }
-    shape.triangles = {
-        { 4, 5, 6 },
-        { 4, 6, 7 },
+    shape.tris = {
+        4, 5, 6,
+        4, 6, 7,
     }
     return shape
 end
@@ -109,17 +109,25 @@ local function buildBeaconRingShape(lineRgba32)
         makeVec3(-diag, yLow, -diag),-- 7
         makeVec3(0, yHigh, 0),      -- 8 top apex
     }
-    shape.colours = {
+    shape.rgba = {
         lineRgba32, lineRgba32, lineRgba32, lineRgba32,
         lineRgba32, lineRgba32, lineRgba32, lineRgba32,
         lineRgba32,
     }
     shape.lines = {
-        { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 4 },
-        { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 0 },
-        { 0, 8 }, { 2, 8 }, { 4, 8 }, { 6, 8 },
+        0, 1, 1, 2, 2, 3, 3, 0,
+        4, 5, 5, 6, 6, 7, 7, 0,
+        0, 8, 2, 8, 4, 8, 6, 8,
     }
     return shape
+end
+
+local function isShapeRegistered(name)
+    if ShapeData == nil or ShapeData.IsRegistered == nil then
+        return false
+    end
+    local ok, reg = pcall(ShapeData.IsRegistered, name)
+    return ok and reg == true
 end
 
 local function registerShapeVariants()
@@ -128,13 +136,17 @@ local function registerShapeVariants()
     end
     for key, spec in pairs(COLOUR_VARIANTS) do
         local tileName = "etr_tile_outline_" .. key
-        if not ShapeData.IsRegistered or not ShapeData.IsRegistered(tileName) then
-            ShapeData.Register(tileName, buildTileOutlineShape(spec.rgba32, spec.fillRgba32))
+        if not isShapeRegistered(tileName) then
+            pcall(function()
+                ShapeData.Register(tileName, buildTileOutlineShape(spec.rgba32, spec.fillRgba32))
+            end)
         end
 
         local beaconName = "etr_beacon_ring_" .. key
-        if not ShapeData.IsRegistered or not ShapeData.IsRegistered(beaconName) then
-            ShapeData.Register(beaconName, buildBeaconRingShape(spec.rgba32))
+        if not isShapeRegistered(beaconName) then
+            pcall(function()
+                ShapeData.Register(beaconName, buildBeaconRingShape(spec.rgba32))
+            end)
         end
     end
     shapesRegistered = true
@@ -207,22 +219,30 @@ local function applyMarker(name, shapeName, coordGrid, alignMode)
     end
 
     if not constants.CoordsEqual(prev.coord, coordGrid) then
-        entity.coordGrid = coordGrid
+        pcall(function()
+            entity.coordGrid = coordGrid
+        end)
         local l, wx, wz = constants.CoordToWorld(coordGrid)
         prev.coord = { level = l, worldX = wx, worldZ = wz }
     end
 
     if prev.ignoreDepth ~= ignoreDepth then
-        entity.ignoreDepth = ignoreDepth
+        pcall(function()
+            entity.ignoreDepth = ignoreDepth
+        end)
         prev.ignoreDepth = ignoreDepth
     end
 
     if alignMode ~= nil and prev.alignMode ~= alignMode then
-        entity.alignType = alignMode
+        pcall(function()
+            entity.alignType = alignMode
+        end)
         prev.alignMode = alignMode
     end
 
-    entity.visible = true
+    pcall(function()
+        entity.visible = true
+    end)
     entityCache[name] = prev
 end
 

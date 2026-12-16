@@ -320,8 +320,16 @@ local function tickAgility(now, playerEntity)
     end
 
     local isMoving = false
-    if playerEntity ~= nil and playerEntity.isValid and type(playerEntity.route) == "table" then
-        isMoving = #playerEntity.route > 1
+    if playerEntity ~= nil and playerEntity.isValid then
+        local routeEnd = constants.SafeField(playerEntity, "routeEnd")
+        if routeEnd ~= nil and playerEntity.coordGrid ~= nil then
+            isMoving = not constants.CoordsEqual(playerEntity.coordGrid, routeEnd)
+        else
+            local route = constants.SafeField(playerEntity, "route")
+            if type(route) == "table" then
+                isMoving = #route > 1
+            end
+        end
     end
 
     local recentXpActive = ag.lastXpTime ~= nil and (now - ag.lastXpTime) <= 4.0
@@ -428,11 +436,12 @@ local function scanInventoryCrystals()
     local rawCount = 0
     local colouredCounts = { red = 0, blue = 0, green = 0, orange = 0 }
 
-    if Inventory == nil or Inventory.Find == nil or config == nil or config.Inv == nil or config.Inv.INV == nil then
+    local invEnum = (id and id.Inv and id.Inv.INV) or (config and config.Inv and config.Inv.INV)
+    if Inventory == nil or Inventory.Find == nil or invEnum == nil then
         return rawCount, colouredCounts
     end
 
-    local okInv, inv = pcall(Inventory.Find, config.Inv.INV)
+    local okInv, inv = pcall(Inventory.Find, invEnum)
     if not okInv or inv == nil or not inv.isValid or inv.GetSlots == nil then
         return rawCount, colouredCounts
     end
@@ -444,22 +453,25 @@ local function scanInventoryCrystals()
         return rawCount, colouredCounts
     end
 
-    for _, slot in ipairs(slots) do
-        if slot ~= nil and slot.obj ~= nil then
-            local obj = slot.obj
-            local count = slot.count or 1
-            local objId = obj.id
-            local objName = obj.name and string.lower(obj.name) or ""
+    for _, slot in pairs(slots) do
+        local obj = constants.SafeField(slot, "obj")
+        if obj ~= nil then
+            local count = tonumber(constants.SafeField(slot, "count")) or 1
+            local objId = constants.SafeField(obj, "id")
+            local rawName = constants.SafeField(obj, "name")
+            local objName = rawName and string.lower(tostring(rawName)) or ""
 
-            if (constants.DIVINATION_LOCS.rawCrystal.objID ~= nil and objId == constants.DIVINATION_LOCS.rawCrystal.objID)
-                or objName == "senntisten crystal" then
-                rawCount = rawCount + count
-            else
-                for colourKey, crateDef in pairs(constants.DIVINATION_CRATES) do
-                    if (crateDef.objID ~= nil and objId == crateDef.objID)
-                        or objName == string.lower(crateDef.crystalName) then
-                        colouredCounts[colourKey] = colouredCounts[colourKey] + count
-                        break
+            if count > 0 then
+                if (constants.DIVINATION_LOCS.rawCrystal.objID ~= nil and objId == constants.DIVINATION_LOCS.rawCrystal.objID)
+                    or objName == "senntisten crystal" then
+                    rawCount = rawCount + count
+                else
+                    for colourKey, crateDef in pairs(constants.DIVINATION_CRATES) do
+                        if (crateDef.objID ~= nil and objId == crateDef.objID)
+                            or objName == string.lower(crateDef.crystalName) then
+                            colouredCounts[colourKey] = colouredCounts[colourKey] + count
+                            break
+                        end
                     end
                 end
             end
@@ -720,8 +732,16 @@ end
 -- ============================================================================
 -- Phase 0 Discovery Helper (Active ONLY when constants.DEBUG_DISCOVERY == true)
 -- ============================================================================
+local function emitDiscovery(msg)
+    if log ~= nil then
+        pcall(log, msg)
+    elseif print ~= nil then
+        print(msg)
+    end
+end
+
 local function runDiscoverySnapshot(now, playerEntity)
-    if not constants.DEBUG_DISCOVERY or log == nil then
+    if not constants.DEBUG_DISCOVERY then
         return
     end
     if (now - lastDiscoveryLogAt) < 3.0 then
@@ -729,33 +749,49 @@ local function runDiscoverySnapshot(now, playerEntity)
     end
     lastDiscoveryLogAt = now
 
+    local playerCoord = nil
     if playerEntity ~= nil and playerEntity.isValid and playerEntity.coordGrid ~= nil then
-        local cg = playerEntity.coordGrid
-        local l, wx, wz = constants.CoordToWorld(cg)
-        log(string.format(
-            "[ETR DISCOVERY] Player CoordGrid level=%s ms=(%s,%s) local=(%s,%s) world=(%s,%s)",
-            tostring(l), tostring(cg.mapSquareX), tostring(cg.mapSquareZ),
-            tostring(cg.localX), tostring(cg.localZ), tostring(wx), tostring(wz)
+        playerCoord = playerEntity.coordGrid
+        local l, wx, wz = constants.CoordToWorld(playerCoord)
+        emitDiscovery(string.format(
+            "[ETR DISCOVERY] Player CoordGrid level=%s world=(%s,%s)",
+            tostring(l), tostring(wx), tostring(wz)
         ))
     end
 
-    if LocList and LocList.All then
-        local ok, allLocs = pcall(LocList.All)
-        if ok and type(allLocs) == "table" then
-            for _, loc in ipairs(allLocs) do
-                if loc ~= nil and loc.isValid and loc.displayName ~= nil then
-                    local lower = string.lower(loc.displayName)
+    local allLocs = nil
+    if LocList ~= nil then
+        if playerCoord ~= nil and LocList.Filter ~= nil then
+            local ok, res = pcall(LocList.Filter, { coordGrid = playerCoord, range = 32 })
+            if ok and type(res) == "table" then
+                allLocs = res
+            end
+        end
+        if allLocs == nil and LocList.All ~= nil then
+            local ok, res = pcall(LocList.All)
+            if ok and type(res) == "table" then
+                allLocs = res
+            end
+        end
+    end
+
+    if type(allLocs) == "table" then
+        for _, loc in ipairs(allLocs) do
+            if loc ~= nil and loc.isValid then
+                local dName = constants.SafeField(loc, "displayName")
+                if dName ~= nil then
+                    local lower = string.lower(tostring(dName))
                     if string.find(lower, "cycle", 1, true)
                         or string.find(lower, "crystal", 1, true)
                         or string.find(lower, "animica", 1, true)
                         or string.find(lower, "refinatrix", 1, true)
                         or string.find(lower, "rockertunity", 1, true) then
                         local _, lx, lz = constants.CoordToWorld(loc.coordGrid)
-                        log(string.format(
+                        emitDiscovery(string.format(
                             "[ETR DISCOVERY] Loc name='%s' configID=%s parentConfigID=%s world=(%s,%s)",
-                            tostring(loc.displayName),
-                            tostring(loc.configID),
-                            tostring(loc.parentConfigID),
+                            tostring(dName),
+                            tostring(constants.SafeField(loc, "configID")),
+                            tostring(constants.SafeField(loc, "parentConfigID")),
                             tostring(lx),
                             tostring(lz)
                         ))
@@ -782,6 +818,15 @@ function detectors.Init()
     end
 end
 
+function detectors.DiscoveryTick(nowSeconds)
+    if not constants.DEBUG_DISCOVERY then
+        return
+    end
+    local now = nowSeconds or state.nowSeconds or 0
+    local playerEntity = getLocalPlayer()
+    runDiscoverySnapshot(now, playerEntity)
+end
+
 function detectors.Tick(nowSeconds)
     local now = nowSeconds or state.nowSeconds or 0
     local playerEntity = getLocalPlayer()
@@ -803,20 +848,23 @@ function detectors.Tick(nowSeconds)
 end
 
 function detectors.OnVarTransmit(varTransmitEvent)
-    if varTransmitEvent == nil or varTransmitEvent.var == nil then
+    if varTransmitEvent == nil then
         return
     end
-    local v = varTransmitEvent.var
-    local varId = v.id
-    local varName = v.configName
+    local v = constants.SafeField(varTransmitEvent, "var")
+    if v == nil then
+        return
+    end
+    local varId = constants.SafeField(v, "id") or constants.SafeField(v, "ID") or constants.SafeField(v, "configID")
+    local varName = constants.SafeField(v, "configName") or constants.SafeField(v, "name")
 
-    if constants.DEBUG_DISCOVERY and state.zone.inZone and log ~= nil then
-        log(string.format(
+    if constants.DEBUG_DISCOVERY and (state.zone.inZone or not constants.ZONE_BOUNDS.verified) then
+        emitDiscovery(string.format(
             "[ETR DISCOVERY VarTransmit] name=%s id=%s old=%s new=%s",
             tostring(varName),
             tostring(varId),
-            tostring(varTransmitEvent.oldValue),
-            tostring(varTransmitEvent.newValue)
+            tostring(constants.SafeField(varTransmitEvent, "oldValue")),
+            tostring(constants.SafeField(varTransmitEvent, "newValue"))
         ))
     end
 

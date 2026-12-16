@@ -106,7 +106,12 @@ local function addCheck(parent, x, y, w, h, label, settingKey)
 
     if ui.Hook and ui.Hook.ONBUTTONPRESSED then
         chk:Subscribe(ui.Hook.ONBUTTONPRESSED, "etr_set_" .. settingKey, function(comp, ticked)
-            local newVal = (ticked ~= nil) and (ticked == true) or (comp.value == true)
+            local newVal
+            if ticked ~= nil then
+                newVal = (ticked == true or ticked == 1)
+            else
+                newVal = (comp.value == true or comp.value == 1)
+            end
             storage.SaveSetting(settingKey, newVal)
             state.Emit("SETTINGS_CHANGED", { key = settingKey, value = newVal })
             state.Emit("STATE_UPDATED", { reason = "settings" })
@@ -119,25 +124,48 @@ local function addSlider(parent, x, y, w, titlePrefix, unitSuffix, minV, maxV, s
     local curVal = math.floor(tonumber(state.settings[settingKey]) or minV)
     local lbl = addLabel(parent, x, y, w, 16, string.format("%s: %d%s", titlePrefix, curVal, unitSuffix))
 
-    local slider = ui.Slider.new(parent)
-    slider:SetPos(x, y + 18)
-    slider:SetSize(w, 24)
-    local s = styleId("SLIDER_DEFAULT")
-    if s ~= nil then
-        slider.stylesheetID = s
+    if ui.Slider and ui.Slider.new then
+        local okSlider, slider = pcall(ui.Slider.new, parent)
+        if okSlider and slider ~= nil then
+            pcall(function()
+                slider:SetPos(x, y + 18)
+                slider:SetSize(w, 24)
+                local s = styleId("SLIDER_DEFAULT")
+                if s ~= nil then
+                    slider.stylesheetID = s
+                end
+                if slider.Setup then
+                    slider:Setup(minV, maxV, curVal, 1, 1)
+                end
+                if ui.Hook and ui.Hook.ONSELECTIONCHANGED then
+                    slider:Subscribe(ui.Hook.ONSELECTIONCHANGED, "etr_sld_" .. settingKey, function(comp, val)
+                        local num = math.floor(constants.Clamp(tonumber(val) or tonumber(comp.value) or curVal, minV, maxV))
+                        lbl.content = string.format("%s: %d%s", titlePrefix, num, unitSuffix)
+                        storage.SaveSetting(settingKey, num)
+                        state.Emit("SETTINGS_CHANGED", { key = settingKey, value = num })
+                    end)
+                end
+            end)
+            return slider, lbl
+        end
     end
-    if slider.Setup then
-        slider:Setup(minV, maxV, curVal, 1, 1)
+
+    local function applyStep(delta)
+        local cur = math.floor(tonumber(state.settings[settingKey]) or curVal)
+        local nextVal = math.floor(constants.Clamp(cur + delta, minV, maxV))
+        lbl.content = string.format("%s: %d%s", titlePrefix, nextVal, unitSuffix)
+        storage.SaveSetting(settingKey, nextVal)
+        state.Emit("SETTINGS_CHANGED", { key = settingKey, value = nextVal })
     end
-    if ui.Hook and ui.Hook.ONSELECTIONCHANGED then
-        slider:Subscribe(ui.Hook.ONSELECTIONCHANGED, "etr_sld_" .. settingKey, function(comp, val)
-            local num = math.floor(constants.Clamp(tonumber(val) or tonumber(comp.value) or curVal, minV, maxV))
-            lbl.content = string.format("%s: %d%s", titlePrefix, num, unitSuffix)
-            storage.SaveSetting(settingKey, num)
-            state.Emit("SETTINGS_CHANGED", { key = settingKey, value = num })
-        end)
-    end
-    return slider, lbl
+
+    local step = (maxV - minV >= 50) and 5 or 1
+    addButton(parent, x, y + 18, 44, 22, "-" .. tostring(step), "etr_step_dec_" .. settingKey, function()
+        applyStep(-step)
+    end)
+    addButton(parent, x + 50, y + 18, 44, 22, "+" .. tostring(step), "etr_step_inc_" .. settingKey, function()
+        applyStep(step)
+    end)
+    return nil, lbl
 end
 
 local function addButton(parent, x, y, w, h, label, hookName, onClick)
@@ -230,16 +258,27 @@ function settings.Build(event)
     addLabel(settingsRoot, rx, 290, rw, 16, "Manual 800k Cap Baseline XP", constants.HUD_COLOURS.textCyan)
     local offsetInput = nil
     if ui.InputField and ui.InputField.new then
-        offsetInput = ui.InputField.new(settingsRoot)
-        offsetInput:SetPos(rx, 310)
-        offsetInput:SetSize(130, 26)
-        local inStyle = styleId("INPUT_DEFAULT")
-        if inStyle ~= nil then
-            offsetInput.stylesheetID = inStyle
+        local okIn, fld = pcall(ui.InputField.new, settingsRoot)
+        if okIn and fld ~= nil then
+            offsetInput = fld
+            pcall(function()
+                offsetInput:SetPos(rx, 310)
+                offsetInput:SetSize(130, 26)
+                local inStyle = styleId("INPUT_DEFAULT")
+                if inStyle ~= nil then
+                    offsetInput.stylesheetID = inStyle
+                end
+                if offsetInput.Setup and ui.TextContentVisibilityMode and ui.InputFieldFilterMode then
+                    offsetInput:Setup(
+                        ui.TextContentVisibilityMode.VISIBLE,
+                        ui.InputFieldFilterMode.NUMERIC or ui.InputFieldFilterMode.NUMBERS or ui.InputFieldFilterMode.NONE,
+                        7
+                    )
+                end
+                offsetInput.emptyText = "0 - 800000"
+                offsetInput.content = tostring(math.floor(state.agility.accruedXp or 0))
+            end)
         end
-        offsetInput.maxCharacters = 7
-        offsetInput.placeholderText = "0 - 800000"
-        offsetInput.content = tostring(math.floor(state.agility.accruedXp or 0))
     end
 
     local function applyOffsetFor(skillKey)

@@ -130,11 +130,18 @@ local function resolveTrackingNamespace()
             return Plugin.HasPermission(PluginPermissions.trackingAccess)
         end)
         if okPerm and granted and Player and Player.GetTrackingID then
-            local okId, trackingId = pcall(function()
-                return Player.GetTrackingID()
-            end)
-            if okId and trackingId ~= nil and tostring(trackingId) ~= "" then
-                return "char:" .. tostring(trackingId) .. ":", true
+            local isAvail = true
+            if Player.IsAvailable then
+                local okAvail, avail = pcall(Player.IsAvailable)
+                isAvail = okAvail and avail == true
+            end
+            if isAvail then
+                local okId, trackingId = pcall(function()
+                    return Player.GetTrackingID()
+                end)
+                if okId and trackingId ~= nil and tostring(trackingId) ~= "" then
+                    return "char:" .. tostring(trackingId) .. ":", true
+                end
             end
         end
     end

@@ -204,7 +204,8 @@ local function buildUi()
 
     capNumbersText = makeText(capGroup, 0, 0, PANEL_WIDTH - 62, 16, "0 / 800,000 XP", constants.HUD_COLOURS.textPrimary, false)
     capBarTrack = makeRect(capGroup, 0, 20, PANEL_WIDTH - 62, 10, constants.HUD_COLOURS.progressTrack, true)
-    capBarFill = makeRect(capGroup, 0, 20, 0, 10, constants.HUD_COLOURS.progressFill, true)
+    capBarFill = makeRect(capGroup, 0, 20, 1, 10, constants.HUD_COLOURS.progressFill, true)
+    capBarFill.hidden = true
     capEtaText = makeText(capGroup, 0, 33, PANEL_WIDTH - 62, 16, "ETA: --", constants.HUD_COLOURS.textMuted, false)
 
     capRadialBg = makeRect(capGroup, PANEL_WIDTH - 52, 6, 32, 32, constants.HUD_COLOURS.progressTrack, true)
@@ -212,15 +213,17 @@ local function buildUi()
         local okRad, rad = pcall(ui.RadialProgressOverlay.new, capGroup)
         if okRad and rad ~= nil then
             capRadial = rad
-            capRadial:SetPos(PANEL_WIDTH - 52, 6)
-            capRadial:SetSize(32, 32)
-            capRadial.colour = constants.ToVector4(constants.HUD_COLOURS.progressFill)
-            if capRadial.Start then
-                pcall(function()
+            pcall(function()
+                capRadial:SetPos(PANEL_WIDTH - 52, 6)
+                capRadial:SetSize(32, 32)
+                if capRadial.maskSprite ~= nil then
+                    capRadial.maskSprite.colour = constants.ToVector4(constants.HUD_COLOURS.progressFill)
+                end
+                if capRadial.Start then
                     capRadial:Start(0, 1, 0)
                     capRadial.curValue = 0
-                end)
-            end
+                end
+            end)
         end
     end
 
@@ -413,13 +416,20 @@ function hud.Refresh()
         )
         local trackW = PANEL_WIDTH - 62
         local fillW = math.floor(trackW * (metrics.progressRatio or 0))
-        capBarFill:SetSize(fillW, 10)
+        if fillW <= 0 then
+            capBarFill.hidden = true
+        else
+            capBarFill.hidden = false
+            capBarFill:SetSize(fillW, 10)
+        end
         local barColour = metrics.capReached and constants.HUD_COLOURS.progressCap or constants.HUD_COLOURS.progressFill
         capBarFill.colour = constants.ToVector4(barColour)
         capEtaText.content = formatEta(metrics.etaSeconds)
         if capRadial ~= nil then
-            capRadial.colour = constants.ToVector4(barColour)
             pcall(function()
+                if capRadial.maskSprite ~= nil then
+                    capRadial.maskSprite.colour = constants.ToVector4(barColour)
+                end
                 capRadial.curValue = metrics.progressRatio or 0
             end)
         end

@@ -35,11 +35,6 @@ local function getResource(soundKey)
     local res = Plugin.resources[resourceName]
     if res ~= nil then
         loadedResources[soundKey] = res
-        if res.Load then
-            pcall(function()
-                res:Load()
-            end)
-        end
     end
     return res
 end
@@ -102,7 +97,18 @@ function alerts.Trigger(alertType, nowSeconds)
         local volume = constants.Clamp((tonumber(state.settings.alertVolume) or 50) / 100.0, 0.0, 1.0)
         if audio.SoundPlaybackParams and audio.SoundPlaybackParams.new then
             local params = audio.SoundPlaybackParams.new()
+            if audio.SoundType and audio.SoundType.SCRIPT ~= nil then
+                params.type = audio.SoundType.SCRIPT
+            end
+            if audio.AudioBus and audio.AudioBus.MASTER ~= nil then
+                params.audioBus = audio.AudioBus.MASTER
+            end
             params.volume = volume
+            params.numLoops = 0
+            params.delayTick = 0
+            if audio.EmitterShape and audio.EmitterShape.NONE ~= nil then
+                params.emitterShape = audio.EmitterShape.NONE
+            end
             return audio.Play(res, params)
         end
         return audio.Play(res)
@@ -122,7 +128,7 @@ end
 function alerts.Init()
     alerts.Shutdown()
 
-    -- Preload Ogg Vorbis audio resources so first alert plays without decode delay.
+    -- Cache references to bundled Ogg Vorbis audio resources (audio resources do not use :Load()).
     getResource("switch")
     getResource("idle")
 
@@ -152,11 +158,6 @@ function alerts.Shutdown()
         if audio and audio.StopSoundsUsingResource then
             pcall(function()
                 audio.StopSoundsUsingResource(res)
-            end)
-        end
-        if res and res.Unload then
-            pcall(function()
-                res:Unload()
             end)
         end
         loadedResources[key] = nil

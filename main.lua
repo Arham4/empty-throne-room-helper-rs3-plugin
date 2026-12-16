@@ -87,9 +87,26 @@ local function onLogicTick(logicEvent)
             end
             world_overlay.DestroyAll()
         end
+        if constants.DEBUG_DISCOVERY and not constants.ZONE_BOUNDS.verified then
+            detectors.DiscoveryTick(nowSeconds)
+        end
         hud.SyncVisibility()
         if state.settings.alwaysShowHud then
             hud.Refresh()
+        end
+    end
+end
+
+local function safeInitStep(name, fn)
+    local ok, err = xpcall(fn, function(e)
+        return (debug and debug.traceback) and debug.traceback(tostring(e), 2) or tostring(e)
+    end)
+    if not ok then
+        local msg = string.format("[ETR ERROR] %s: %s", name, tostring(err))
+        if log ~= nil then
+            pcall(log, msg)
+        elseif print ~= nil then
+            print(msg)
         end
     end
 end
@@ -102,12 +119,12 @@ local function initialize()
     lastScopePollTick = -SCOPE_POLL_INTERVAL
     lastAutosaveTick = 0
 
-    storage.LoadAll()
-    detectors.Init()
-    alerts.Init()
-    world_overlay.Init()
-    hud.Init()
-    settings.Init()
+    safeInitStep("storage.LoadAll", storage.LoadAll)
+    safeInitStep("detectors.Init", detectors.Init)
+    safeInitStep("alerts.Init", alerts.Init)
+    safeInitStep("world_overlay.Init", world_overlay.Init)
+    safeInitStep("hud.Init", hud.Init)
+    safeInitStep("settings.Init", settings.Init)
 
     zone.OnExit(function()
         world_overlay.DestroyAll()
@@ -116,23 +133,34 @@ local function initialize()
 
     if Event then
         if Event.Logic and Event.Logic.Subscribe then
-            Event.Logic.Subscribe(HOOK_LOGIC, onLogicTick)
+            safeInitStep("Event.Logic.Subscribe", function()
+                Event.Logic.Subscribe(HOOK_LOGIC, onLogicTick)
+            end)
         end
         if Event.VarTransmit and Event.VarTransmit.Subscribe then
-            Event.VarTransmit.Subscribe(HOOK_VAR, function(varEvent)
-                if not isShutdown then
-                    detectors.OnVarTransmit(varEvent)
-                end
+            safeInitStep("Event.VarTransmit.Subscribe", function()
+                Event.VarTransmit.Subscribe(HOOK_VAR, function(varEvent)
+                    if not isShutdown then
+                        detectors.OnVarTransmit(varEvent)
+                    end
+                end)
             end)
         end
         if hasChatPermission() and Event.ChatMessage and Event.ChatMessage.Subscribe then
-            Event.ChatMessage.Subscribe(HOOK_CHAT, function(chatEvent)
-                if not isShutdown then
-                    detectors.OnChatMessage(chatEvent)
-                end
+            safeInitStep("Event.ChatMessage.Subscribe", function()
+                Event.ChatMessage.Subscribe(HOOK_CHAT, function(chatEvent)
+                    if not isShutdown then
+                        detectors.OnChatMessage(chatEvent)
+                    end
+                end)
+                chatSubscribed = true
             end)
-            chatSubscribed = true
         end
+    end
+
+    if constants.DEBUG_DISCOVERY then
+        local msg = "[ETR] Initialization complete (DEBUG_DISCOVERY=true)"
+        if log ~= nil then pcall(log, msg) elseif print ~= nil then print(msg) end
     end
 end
 
