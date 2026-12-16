@@ -376,9 +376,6 @@ local function tickAgility(now, playerEntity)
         ag.currentBikeCoord = nearestBike.coordGrid
         ag.currentBikeKey = nearestBike.key
         ag.lastActivityTime = now
-    elseif recentXpActive then
-        ag.isRiding = true
-        ag.lastActivityTime = now
     else
         ag.isRiding = false
         ag.currentBikeCoord = nil
@@ -423,7 +420,7 @@ local function tickAgility(now, playerEntity)
     if ag.empoweredBikeKey ~= prevEmpoweredKey and ag.empoweredBikeKey ~= nil then
         ag.wrongBikeAlerted = false
         changed = true
-        if prevEmpoweredKey ~= nil then
+        if prevEmpoweredKey ~= nil and inAgilityArea then
             empoweredRotated = true
             state.Emit("EMPOWERED_BIKE_CHANGED", {
                 key = ag.empoweredBikeKey,
@@ -632,7 +629,7 @@ local function tickDivination(now)
     local changed = false
     if div.empoweredColour ~= prevColour and div.empoweredColour ~= nil then
         changed = true
-        if prevColour ~= nil then
+        if prevColour ~= nil and inDivArea then
             state.Emit("EMPOWERED_CRYSTAL_CHANGED", {
                 colour = div.empoweredColour,
                 crateCoord = div.empoweredCrateCoord,

@@ -28,8 +28,6 @@ local secondaryText = nil
 local capGroup = nil
 local capBarTrack = nil
 local capBarFill = nil
-local capRadialBg = nil
-local capRadial = nil
 local capNumbersText = nil
 local capEtaText = nil
 
@@ -195,11 +193,11 @@ local function buildUi()
 
     -- Header bar
     headerRect = makeRect(rootLayer, 1, 1, PANEL_WIDTH - 2, 26, constants.HUD_COLOURS.headerBg, true)
-    titleText = makeText(rootLayer, 10, 5, 148, 18, "Empty Throne Room", constants.HUD_COLOURS.textPrimary, true)
+    titleText = makeText(rootLayer, 10, 5, 142, 18, "Empty Throne Room", constants.HUD_COLOURS.textPrimary, true)
 
-    pillRect = makeRect(rootLayer, PANEL_WIDTH - 92, 4, 82, 18, constants.HUD_COLOURS.pillBg, true)
+    pillRect = makeRect(rootLayer, PANEL_WIDTH - 104, 4, 96, 18, constants.HUD_COLOURS.pillBg, true)
     local centreAlign = ui.AlignMode and ui.AlignMode.CENTRE or nil
-    pillText = makeText(rootLayer, PANEL_WIDTH - 92, 5, 82, 16, "AGILITY", constants.HUD_COLOURS.textCyan, true, centreAlign)
+    pillText = makeText(rootLayer, PANEL_WIDTH - 104, 5, 96, 16, "AGILITY", constants.HUD_COLOURS.textCyan, true, centreAlign)
 
     -- Primary & secondary callout
     primaryText = makeText(rootLayer, 10, 32, PANEL_WIDTH - 20, 20, "Idle", constants.HUD_COLOURS.textPrimary, true)
@@ -210,35 +208,11 @@ local function buildUi()
     capGroup:SetPos(10, 72)
     capGroup:SetSize(PANEL_WIDTH - 20, 50)
 
-    capNumbersText = makeText(capGroup, 0, 0, PANEL_WIDTH - 62, 16, "0 / 800,000 XP", constants.HUD_COLOURS.textPrimary, false)
-    capBarTrack = makeRect(capGroup, 0, 20, PANEL_WIDTH - 62, 10, constants.HUD_COLOURS.progressTrack, true)
+    capNumbersText = makeText(capGroup, 0, 0, PANEL_WIDTH - 20, 16, "0 / 800,000 XP (0.0%)", constants.HUD_COLOURS.textPrimary, false)
+    capBarTrack = makeRect(capGroup, 0, 20, PANEL_WIDTH - 20, 10, constants.HUD_COLOURS.progressTrack, true)
     capBarFill = makeRect(capGroup, 0, 20, 1, 10, constants.HUD_COLOURS.progressFill, true)
     capBarFill.hidden = true
-    capEtaText = makeText(capGroup, 0, 33, PANEL_WIDTH - 62, 16, "ETA: --", constants.HUD_COLOURS.textMuted, false)
-
-    capRadialBg = makeRect(capGroup, PANEL_WIDTH - 52, 6, 32, 32, constants.HUD_COLOURS.progressTrack, true)
-    if ui.RadialProgressOverlay and ui.RadialProgressOverlay.new then
-        local okRad, rad = pcall(function()
-            return ui.RadialProgressOverlay.new(capGroup)
-        end)
-        if okRad and rad ~= nil then
-            capRadial = rad
-            pcall(function()
-                capRadial:SetPos(PANEL_WIDTH - 52, 6)
-                capRadial:SetSize(32, 32)
-                if id and id.StyleSheet and id.StyleSheet.RADIAL_CIRCLE then
-                    capRadial.stylesheetID = id.StyleSheet.RADIAL_CIRCLE
-                end
-                if capRadial.maskSprite ~= nil then
-                    capRadial.maskSprite.colour = constants.ToVector4(constants.HUD_COLOURS.progressFill)
-                end
-                if capRadial.Start then
-                    capRadial:Start(0, 1, 0)
-                    capRadial.curValue = 0
-                end
-            end)
-        end
-    end
+    capEtaText = makeText(capGroup, 0, 33, PANEL_WIDTH - 20, 16, "ETA: --", constants.HUD_COLOURS.textMuted, false)
 
     -- Sentient Letters collapsible MQC strip
     lettersGroup = ui.Layer.new(rootLayer)
@@ -442,12 +416,14 @@ function hud.Refresh()
     local showCap = (skill == "agility" or skill == "divination")
     capGroup.hidden = not showCap
     if showCap then
+        local pct = (metrics.progressRatio or 0) * 100
         capNumbersText.content = string.format(
-            "%s / %s XP",
+            "%s / %s XP (%.1f%%)",
             formatNumber(metrics.accruedXp),
-            formatNumber(constants.XP_CAP)
+            formatNumber(constants.XP_CAP),
+            pct
         )
-        local trackW = PANEL_WIDTH - 62
+        local trackW = PANEL_WIDTH - 20
         local fillW = math.floor(trackW * (metrics.progressRatio or 0))
         if fillW <= 0 then
             capBarFill.hidden = true
@@ -458,14 +434,6 @@ function hud.Refresh()
         local barColour = metrics.capReached and constants.HUD_COLOURS.progressCap or constants.HUD_COLOURS.progressFill
         capBarFill.colour = constants.ToVector4(barColour)
         capEtaText.content = formatEta(metrics.etaSeconds)
-        if capRadial ~= nil then
-            pcall(function()
-                if capRadial.maskSprite ~= nil then
-                    capRadial.maskSprite.colour = constants.ToVector4(barColour)
-                end
-                capRadial.curValue = metrics.progressRatio or 0
-            end)
-        end
     end
 
     local showLetters = state.settings.showLettersTracker == true
@@ -565,8 +533,6 @@ function hud.Destroy()
     capGroup = nil
     capBarTrack = nil
     capBarFill = nil
-    capRadialBg = nil
-    capRadial = nil
     capNumbersText = nil
     capEtaText = nil
     lettersGroup = nil
