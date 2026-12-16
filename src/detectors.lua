@@ -538,7 +538,19 @@ local function tickDivination(now)
     end
 
     -- 2. Inventory crystal scan
-    div.rawCrystalsInInv, div.colouredCrystalsInInv = scanInventoryCrystals()
+    local prevInv = div.colouredCrystalsInInv or {}
+    local newRaw, newColoured = scanInventoryCrystals()
+    local invPresenceChanged = false
+    for _, cKey in ipairs(constants.DIVINATION_COLOUR_ORDER) do
+        local hadPrev = (prevInv[cKey] or 0) > 0
+        local hasNow = (newColoured[cKey] or 0) > 0
+        if hadPrev ~= hasNow then
+            invPresenceChanged = true
+            break
+        end
+    end
+    div.rawCrystalsInInv = newRaw
+    div.colouredCrystalsInInv = newColoured
 
     -- 3. Locate crates and detect empowered crate config or var
     local locs = queryNearbyLocs(
@@ -651,7 +663,7 @@ local function tickDivination(now)
         state.Emit("DIVINATION_CAP_REACHED", { accruedXp = div.accruedXp })
     end
 
-    if changed or div.isIdle ~= prevIdle then
+    if changed or invPresenceChanged or div.isIdle ~= prevIdle then
         state.Emit("DIVINATION_STATE_CHANGED", div)
     end
 end

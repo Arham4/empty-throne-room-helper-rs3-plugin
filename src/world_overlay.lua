@@ -18,6 +18,17 @@ local ENTITY_NAMES = {
     mining2 = "etr_mining_rock_2",
     mining3 = "etr_mining_rock_3",
     mining4 = "etr_mining_rock_4",
+    invCrateRed = "etr_inv_crate_red",
+    invCrateBlue = "etr_inv_crate_blue",
+    invCrateGreen = "etr_inv_crate_green",
+    invCrateYellow = "etr_inv_crate_yellow",
+}
+
+local INV_CRATE_ENTITIES = {
+    red = ENTITY_NAMES.invCrateRed,
+    blue = ENTITY_NAMES.invCrateBlue,
+    green = ENTITY_NAMES.invCrateGreen,
+    yellow = ENTITY_NAMES.invCrateYellow,
 }
 
 local MINING_ENTITY_POOL = {
@@ -122,6 +133,38 @@ local function buildBeaconRingShape(lineRgba32)
     return shape
 end
 
+-- Distinct ground-only diamond marker for crates whose crystals are in backpack
+-- (contrasts with the full square + elevated beacon used for the empowered crate).
+local function buildInvDiamondShape(lineRgba32, fillRgba32)
+    local shape = ShapeData.new()
+    local y = 20
+    local outer = 205
+    local inner = 155
+    shape.positions = {
+        makeVec3(0, y, -outer),     -- 0
+        makeVec3(outer, y, 0),      -- 1
+        makeVec3(0, y, outer),      -- 2
+        makeVec3(-outer, y, 0),     -- 3
+        makeVec3(0, y, -inner),     -- 4
+        makeVec3(inner, y, 0),      -- 5
+        makeVec3(0, y, inner),      -- 6
+        makeVec3(-inner, y, 0),     -- 7
+    }
+    shape.rgba = {
+        lineRgba32, lineRgba32, lineRgba32, lineRgba32,
+        fillRgba32, fillRgba32, fillRgba32, fillRgba32,
+    }
+    shape.lines = {
+        0, 1, 1, 2, 2, 3, 3, 0,
+        4, 5, 5, 6, 6, 7, 7, 4,
+    }
+    shape.tris = {
+        4, 5, 6,
+        4, 6, 7,
+    }
+    return shape
+end
+
 local function isShapeRegistered(name)
     if ShapeData == nil or ShapeData.IsRegistered == nil then
         return false
@@ -149,6 +192,15 @@ local function registerShapeVariants()
             pcall(function()
                 ShapeData.Register(beaconName, buildBeaconRingShape(spec.rgba32))
             end)
+        end
+
+        if string.sub(key, 1, 6) == "crate_" then
+            local diamondName = "etr_inv_diamond_" .. key
+            if not isShapeRegistered(diamondName) then
+                pcall(function()
+                    ShapeData.Register(diamondName, buildInvDiamondShape(spec.rgba32, spec.fillRgba32))
+                end)
+            end
         end
     end
     shapesRegistered = true
@@ -311,6 +363,21 @@ function world_overlay.Sync()
     else
         destroyEntityByName(ENTITY_NAMES.warningTile)
         destroyEntityByName(ENTITY_NAMES.warningBeacon)
+    end
+
+    -- Inventory crystal deposit markers (ground-only diamonds for non-empowered crates held in bag)
+    local divActive = (activeSkill == "divination" and state.settings.enableDivination)
+    for _, colourKey in ipairs(constants.DIVINATION_COLOUR_ORDER) do
+        local invEntityName = INV_CRATE_ENTITIES[colourKey]
+        if invEntityName ~= nil then
+            local count = divActive and (state.divination.colouredCrystalsInInv[colourKey] or 0) or 0
+            local crateCoord = divActive and state.divination.crates[colourKey] or nil
+            if divActive and count > 0 and colourKey ~= state.divination.empoweredColour and crateCoord ~= nil then
+                applyMarker(invEntityName, "etr_inv_diamond_crate_" .. colourKey, crateCoord, modelAlign)
+            else
+                destroyEntityByName(invEntityName)
+            end
+        end
     end
 
     -- Mining Rockertunity markers (optional module)
