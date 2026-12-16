@@ -192,6 +192,8 @@ constants.MINING_LOCS = {
     searchRange = 14,
     parentConfigIDs = { 113020, 113021, 113022 },
     normalConfigIDs = { 113020, 113021, 113022 },
+    normalAnimIDs = { 32535 },
+    rockertunityAnimIDs = { 32536 },
     rockertunityConfigIDs = {},
     rockertunitySpotAnimIDs = {},
     rockertunityNames = { "Rockertunity" },
@@ -210,6 +212,8 @@ constants.VARS = {
     divinationEmpowered = nil,
     agilityCapXp = { domain = "VarPlayer", id = 6622, name = "FOTG2_DIGSITE_VARP1", scale = 1 },
     divinationCapXp = { domain = "VarPlayer", id = 6623, name = "FOTG2_DIGSITE_VARP2", scale = 1 },
+    miningProgress = { domain = "VarPlayer", id = 8308, name = "MINING_PARENT_9", scale = 1 },
+    miningDamage = { domain = "VarPlayer", id = 8306, name = "MINING_PARENT_DAMAGE_12", scale = 1 },
     miningCapXp = nil,
 }
 

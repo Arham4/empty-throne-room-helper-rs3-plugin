@@ -18,6 +18,10 @@ local ENTITY_NAMES = {
     mining2 = "etr_mining_rock_2",
     mining3 = "etr_mining_rock_3",
     mining4 = "etr_mining_rock_4",
+    miningBeacon1 = "etr_mining_beacon_1",
+    miningBeacon2 = "etr_mining_beacon_2",
+    miningBeacon3 = "etr_mining_beacon_3",
+    miningBeacon4 = "etr_mining_beacon_4",
     invCrateRed = "etr_inv_crate_red",
     invCrateBlue = "etr_inv_crate_blue",
     invCrateGreen = "etr_inv_crate_green",
@@ -32,10 +36,10 @@ local INV_CRATE_ENTITIES = {
 }
 
 local MINING_ENTITY_POOL = {
-    ENTITY_NAMES.mining1,
-    ENTITY_NAMES.mining2,
-    ENTITY_NAMES.mining3,
-    ENTITY_NAMES.mining4,
+    { tile = ENTITY_NAMES.mining1, beacon = ENTITY_NAMES.miningBeacon1 },
+    { tile = ENTITY_NAMES.mining2, beacon = ENTITY_NAMES.miningBeacon2 },
+    { tile = ENTITY_NAMES.mining3, beacon = ENTITY_NAMES.miningBeacon3 },
+    { tile = ENTITY_NAMES.mining4, beacon = ENTITY_NAMES.miningBeacon4 },
 }
 
 local COLOUR_VARIANTS = {
@@ -380,15 +384,17 @@ function world_overlay.Sync()
         end
     end
 
-    -- Mining Rockertunity markers (optional module)
+    -- Mining Rockertunity markers (tile outline + elevated gold beacon)
     local rockCoords = (state.settings.enableMining and state.zone.subArea == "mining")
         and state.mining.activeRockertunityCoords or {}
-    for idx, entityName in ipairs(MINING_ENTITY_POOL) do
+    for idx, pair in ipairs(MINING_ENTITY_POOL) do
         local coord = rockCoords[idx]
         if coord ~= nil then
-            applyMarker(entityName, "etr_tile_outline_gold", coord, modelAlign)
+            applyMarker(pair.tile, "etr_tile_outline_gold", coord, modelAlign)
+            applyMarker(pair.beacon, "etr_beacon_ring_gold", coord, noneAlign)
         else
-            destroyEntityByName(entityName)
+            destroyEntityByName(pair.tile)
+            destroyEntityByName(pair.beacon)
         end
     end
 end

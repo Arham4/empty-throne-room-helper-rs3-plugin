@@ -17,6 +17,7 @@ local crateConfigToColour = {}
 local crateParentSet = {}
 local miningParentSet = {}
 local rockertunityConfigSet = {}
+local rockertunityAnimSet = {}
 local varWhitelist = {}
 
 local lastDiscoveryLogAt = -math.huge
@@ -42,6 +43,7 @@ local function rebuildLookupSets()
 
     miningParentSet = constants.BuildIdSet(constants.MINING_LOCS.parentConfigIDs)
     rockertunityConfigSet = constants.BuildIdSet(constants.MINING_LOCS.rockertunityConfigIDs)
+    rockertunityAnimSet = constants.BuildIdSet(constants.MINING_LOCS.rockertunityAnimIDs)
 
     varWhitelist = {}
     for varKey, varDesc in pairs(constants.VARS) do
@@ -716,12 +718,17 @@ local function tickMining(now)
             local pid = constants.SafeField(loc, "parentConfigID")
             local rawName = constants.SafeField(loc, "displayName")
             local lname = rawName and string.lower(tostring(rawName)) or ""
+            local anim = constants.SafeField(loc, "currentAnimation")
+            local animId = anim and (constants.SafeField(anim, "id") or constants.SafeField(anim, "ID")) or nil
 
-            if miningParentSet[pid] or lname == string.lower(constants.MINING_LOCS.displayName) then
+            local isDarkAnimica = miningParentSet[pid] or miningParentSet[cid]
+                or lname == string.lower(constants.MINING_LOCS.displayName)
+            if isDarkAnimica then
                 rockCoords[#rockCoords + 1] = cg
             end
 
-            local isRockertunity = rockertunityConfigSet[cid] == true
+            local isRockertunity = (isDarkAnimica and animId ~= nil and rockertunityAnimSet[animId] == true)
+                or (rockertunityConfigSet[cid] == true)
             if not isRockertunity then
                 for _, rName in ipairs(constants.MINING_LOCS.rockertunityNames) do
                     if string.find(lname, string.lower(rName), 1, true) ~= nil then
@@ -944,6 +951,12 @@ function detectors.OnVarTransmit(varTransmitEvent)
         tickAgility(state.nowSeconds, getLocalPlayer())
     elseif mappedKey == "divinationEmpowered" then
         tickDivination(state.nowSeconds)
+    elseif mappedKey == "miningProgress" or mappedKey == "miningDamage" then
+        if state.zone.subArea == "mining" then
+            state.mining.lastActivityTime = state.nowSeconds
+            state.mining.isIdle = false
+            state.mining.idleAlerted = false
+        end
     elseif mappedKey == "agilityCapXp" or mappedKey == "divinationCapXp" or mappedKey == "miningCapXp" then
         syncCapVars()
     end
