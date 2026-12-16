@@ -40,7 +40,7 @@ No permissions are required (`requiredPermissions: []`). Optional permissions:
    pon empty-throne-room
    ```
 3. Use `prl empty-throne-room` to hot-reload after edits and `poff empty-throne-room` to disable.
-4. When packaging a release zip for mod.io, include only `plugin.json`, `main.lua`, `resources/`, and `src/` directly at the top level of the zip (exclude `.git`, `.gitignore`, `.agents/`, `README.md`, `MODIO_DESCRIPTION.md`, and `modio_listing.png`).
+4. When packaging a release zip for mod.io, include only `plugin.json`, `main.lua`, `resources/`, and `src/` directly at the top level of the zip (exclude `.git`, `.gitignore`, `.agents/`, `README.md`, `MODIO_DESCRIPTION.md`, `modio_listing.png`, and `modio_gallery/`).
 
 ## Project Structure
 
