@@ -1,8 +1,7 @@
 -- src/detectors.lua
 -- Pure game-state detection layer for Agility (Manual Auto-cycles), Divination
--- (Senntisten Crystals), Mining (Dark Animica rockertunity), 800k XP cap tracking,
--- and Sentient Letters lore drops. Updates state.lua and emits transition events
--- without touching UI or 3D rendering directly.
+-- (Senntisten Crystals), Mining (Dark Animica rockertunity), and 800k XP cap tracking.
+-- Updates state.lua and emits transition events without touching UI or 3D rendering directly.
 
 local constants = require("src/constants")
 local state = require("src/state")
@@ -976,39 +975,7 @@ function detectors.OnChatMessage(chatMessageEvent)
         return
     end
 
-    -- 1. Sentient Letters drop & hand-in detection
-    local letterMatched = false
-    for _, letterDef in ipairs(constants.SENTIENT_LETTERS) do
-        for _, pat in ipairs(letterDef.patterns) do
-            if string.find(msg, pat, 1, true) ~= nil then
-                if string.find(msg, "celia", 1, true) ~= nil
-                    or string.find(msg, "hand", 1, true) ~= nil
-                    or string.find(msg, "translat", 1, true) ~= nil then
-                    state.SetLetterStatus(letterDef.index, true, true)
-                else
-                    state.SetLetterStatus(letterDef.index, true, nil)
-                end
-                letterMatched = true
-                break
-            end
-        end
-    end
-
-    if not letterMatched and string.find(msg, "celia diggory", 1, true) ~= nil
-        and (string.find(msg, "letter", 1, true) ~= nil or string.find(msg, "scroll", 1, true) ~= nil) then
-        for _, entry in ipairs(state.letters) do
-            if entry.obtained and not entry.handedIn then
-                state.SetLetterStatus(entry.index, true, true)
-            end
-        end
-        letterMatched = true
-    end
-
-    if letterMatched then
-        storage.SaveProgress()
-    end
-
-    -- 2. 800,000 XP cap notice detection
+    -- 1. 800,000 XP cap notice detection
     if string.find(msg, "800,000", 1, true) ~= nil
         or string.find(msg, "empty throne room", 1, true) ~= nil
         or string.find(msg, "no more experience", 1, true) ~= nil
@@ -1031,7 +998,7 @@ function detectors.OnChatMessage(chatMessageEvent)
         end
     end
 
-    -- 3. Empowered crystal announcement detection (if emitted in chat)
+    -- 2. Empowered crystal announcement detection (if emitted in chat)
     if string.find(msg, "empowered", 1, true) ~= nil and string.find(msg, "crystal", 1, true) ~= nil then
         for _, colourKey in ipairs(constants.DIVINATION_COLOUR_ORDER) do
             if string.find(msg, colourKey, 1, true) ~= nil then

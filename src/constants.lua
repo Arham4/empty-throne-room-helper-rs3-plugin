@@ -211,41 +211,6 @@ constants.VARS = {
     agilityCapXp = { domain = "VarPlayer", id = 6622, name = "FOTG2_DIGSITE_VARP1", scale = 1 },
     divinationCapXp = { domain = "VarPlayer", id = 6623, name = "FOTG2_DIGSITE_VARP2", scale = 1 },
     miningCapXp = nil,
-    lettersProgress = nil,
-}
-
--- ============================================================================
--- Master Quest Cape: Sentient Letters (strict sequential drop order)
--- ============================================================================
-constants.SENTIENT_LETTERS = {
-    {
-        index = 1,
-        id = "madromurt",
-        short = "M",
-        name = "Letter signed 'Pontifex Madromurt'",
-        patterns = { "pontifex madromurt", "madromurt" },
-    },
-    {
-        index = 2,
-        id = "nabor",
-        short = "N",
-        name = "Letter signed 'Pontifex Nabor'",
-        patterns = { "pontifex nabor", "nabor" },
-    },
-    {
-        index = 3,
-        id = "bilrach",
-        short = "B",
-        name = "Letter signed 'Pontifex Bilrach'",
-        patterns = { "pontifex bilrach", "bilrach" },
-    },
-    {
-        index = 4,
-        id = "digsite",
-        short = "D",
-        name = "Damaged digsite letter",
-        patterns = { "damaged digsite letter", "digsite letter" },
-    },
 }
 
 -- ============================================================================
@@ -292,9 +257,6 @@ constants.HUD_COLOURS = {
     progressTrack = { r = 0.16, g = 0.16, b = 0.24, a = 0.95 },
     progressFill = { r = 0.00, g = 0.80, b = 0.96, a = 0.95 },
     progressCap = { r = 0.28, g = 0.90, b = 0.46, a = 0.95 },
-    letterDone = { r = 0.28, g = 0.85, b = 0.46, a = 0.92 },
-    letterObtained = { r = 0.96, g = 0.78, b = 0.20, a = 0.92 },
-    letterMissing = { r = 0.22, g = 0.22, b = 0.30, a = 0.90 },
 }
 
 -- ============================================================================
@@ -306,7 +268,6 @@ constants.DEFAULT_SETTINGS = {
     enableMining = false,
     showWorldOverlays = true,
     overlaysAlwaysOnTop = true,
-    showLettersTracker = true,
     enableSoundAlerts = true,
     alertOnEmpoweredSwitch = true,
     alertOnWrongNode = true,

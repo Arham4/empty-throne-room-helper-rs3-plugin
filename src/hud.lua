@@ -1,7 +1,7 @@
 -- src/hud.lua
 -- Dynamic non-intrusive HUD overlay panel anchored to TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP.
 -- Displays active Throne Room activity, high-contrast empowered status callout,
--- XP/hr + 800k cap progress (bar + RadialProgressOverlay), and collapsible MQC Sentient Letters strip.
+-- and XP/hr + 800k cap progress.
 
 local constants = require("src/constants")
 local state = require("src/state")
@@ -12,10 +12,8 @@ local hud = {}
 local PANEL_WIDTH = 292
 local PAD_X = 12
 local CONTENT_WIDTH = PANEL_WIDTH - (PAD_X * 2)
-local HEIGHT_WITH_CAP_AND_LETTERS = 186
-local HEIGHT_WITH_CAP_COLLAPSED = 154
-local HEIGHT_MINING_WITH_LETTERS = 138
-local HEIGHT_MINING_COLLAPSED = 106
+local HEIGHT_WITH_CAP = 132
+local HEIGHT_MINING = 82
 
 local rootLayer = nil
 local bgRect = nil
@@ -37,12 +35,6 @@ local capBarFill = nil
 local capNumbersText = nil
 local capPctText = nil
 local capEtaText = nil
-
-local lettersGroup = nil
-local lettersDivider = nil
-local lettersHeaderText = nil
-local lettersCollapseBtn = nil
-local letterButtons = {}
 
 local listenerTokens = {}
 
@@ -184,7 +176,7 @@ local function buildUi()
     end
 
     rootLayer = ui.Layer.new(parent)
-    rootLayer:SetSize(PANEL_WIDTH, HEIGHT_WITH_CAP_AND_LETTERS)
+    rootLayer:SetSize(PANEL_WIDTH, HEIGHT_WITH_CAP)
     rootLayer:SetPos(state.settings.hudX or 32, state.settings.hudY or 120)
 
     if rootLayer.dragConfig ~= nil then
@@ -205,8 +197,8 @@ local function buildUi()
         end)
     end
 
-    bgRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP_AND_LETTERS, constants.HUD_COLOURS.bg, true)
-    borderRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP_AND_LETTERS, constants.HUD_COLOURS.border, false, 1)
+    bgRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP, constants.HUD_COLOURS.bg, true)
+    borderRect = makeRect(rootLayer, 0, 0, PANEL_WIDTH, HEIGHT_WITH_CAP, constants.HUD_COLOURS.border, false, 1)
 
     -- Header bar
     headerRect = makeRect(rootLayer, 1, 1, PANEL_WIDTH - 2, 28, constants.HUD_COLOURS.headerBg, true)
@@ -236,53 +228,6 @@ local function buildUi()
     capBarFill.hidden = true
     capBarBorder = makeRect(capGroup, 0, 19, CONTENT_WIDTH, 9, constants.HUD_COLOURS.border, false, 1)
     capEtaText = makeText(capGroup, 0, 32, CONTENT_WIDTH, 16, "ETA: --", constants.HUD_COLOURS.textMuted, "small")
-
-    -- Sentient Letters collapsible MQC strip
-    lettersGroup = ui.Layer.new(rootLayer)
-    lettersGroup:SetPos(PAD_X, 130)
-    lettersGroup:SetSize(CONTENT_WIDTH, 50)
-
-    lettersDivider = makeRect(lettersGroup, 0, 0, CONTENT_WIDTH, 1, constants.HUD_COLOURS.border, true)
-    lettersHeaderText = makeText(lettersGroup, 0, 6, CONTENT_WIDTH - 54, 16, "MQC Sentient Letters (0/4)", constants.HUD_COLOURS.textMuted, "small")
-
-    lettersCollapseBtn = ui.Button.new(lettersGroup)
-    lettersCollapseBtn:SetPos(CONTENT_WIDTH - 48, 4)
-    lettersCollapseBtn:SetSize(48, 18)
-    local btnStyle = getButtonStyle()
-    if btnStyle ~= nil then
-        lettersCollapseBtn.stylesheetID = btnStyle
-    end
-    lettersCollapseBtn.label = "Hide"
-    if ui.Hook and ui.Hook.ONBUTTONPRESSED then
-        lettersCollapseBtn:Subscribe(ui.Hook.ONBUTTONPRESSED, "etr_hud_letters_collapse", function()
-            state.lettersCollapsed = not state.lettersCollapsed
-            storage.SaveProgress()
-            hud.Refresh()
-        end)
-    end
-
-    letterButtons = {}
-    local btnW = 61
-    local gap = 8
-    for i, letterDef in ipairs(constants.SENTIENT_LETTERS) do
-        local bx = (i - 1) * (btnW + gap)
-        local btn = ui.Button.new(lettersGroup)
-        btn:SetPos(bx, 26)
-        btn:SetSize(btnW, 22)
-        if btnStyle ~= nil then
-            btn.stylesheetID = btnStyle
-        end
-        btn.label = letterDef.short
-        if ui.Hook and ui.Hook.ONBUTTONPRESSED then
-            local capturedIndex = i
-            btn:Subscribe(ui.Hook.ONBUTTONPRESSED, "etr_hud_letter_" .. letterDef.id, function()
-                state.CycleLetterStatus(capturedIndex)
-                storage.SaveProgress()
-                hud.Refresh()
-            end)
-        end
-        letterButtons[i] = btn
-    end
 
     return true
 end
@@ -465,42 +410,7 @@ function hud.Refresh()
         capEtaText.content = formatEta(metrics.etaSeconds)
     end
 
-    local showLetters = state.settings.showLettersTracker == true
-    lettersGroup.hidden = not showLetters
-
-    local totalHeight = showCap and HEIGHT_WITH_CAP_COLLAPSED or HEIGHT_MINING_COLLAPSED
-    if showLetters then
-        local lettersY = showCap and 130 or 82
-        lettersGroup:SetPos(PAD_X, lettersY)
-
-        local doneCount = 0
-        for i, entry in ipairs(state.letters) do
-            if entry.handedIn then
-                doneCount = doneCount + 1
-            end
-            local btn = letterButtons[i]
-            if btn ~= nil then
-                btn.hidden = state.lettersCollapsed == true
-                if entry.handedIn then
-                    btn.label = entry.short .. " +"
-                elseif entry.obtained then
-                    btn.label = entry.short .. " *"
-                else
-                    btn.label = entry.short
-                end
-            end
-        end
-        lettersHeaderText.content = string.format("MQC Sentient Letters (%d/4)", doneCount)
-        lettersCollapseBtn.label = state.lettersCollapsed and "Show" or "Hide"
-
-        if state.lettersCollapsed then
-            totalHeight = showCap and HEIGHT_WITH_CAP_COLLAPSED or HEIGHT_MINING_COLLAPSED
-        else
-            totalHeight = showCap and HEIGHT_WITH_CAP_AND_LETTERS or HEIGHT_MINING_WITH_LETTERS
-        end
-    else
-        totalHeight = showCap and 130 or 82
-    end
+    local totalHeight = showCap and HEIGHT_WITH_CAP or HEIGHT_MINING
 
     rootLayer:SetSize(PANEL_WIDTH, totalHeight)
     bgRect:SetSize(PANEL_WIDTH, totalHeight)
@@ -517,7 +427,6 @@ function hud.Init()
         "SUBAREA_CHANGED",
         "STATE_UPDATED",
         "SETTINGS_CHANGED",
-        "LETTERS_CHANGED",
         "SESSION_RESET",
     }
     for _, evName in ipairs(events) do
@@ -569,11 +478,6 @@ function hud.Destroy()
     capNumbersText = nil
     capPctText = nil
     capEtaText = nil
-    lettersGroup = nil
-    lettersDivider = nil
-    lettersHeaderText = nil
-    lettersCollapseBtn = nil
-    letterButtons = {}
 end
 
 return hud

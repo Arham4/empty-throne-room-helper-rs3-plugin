@@ -13,7 +13,6 @@ local SETTING_TYPES = {
     enableMining = "bool",
     showWorldOverlays = "bool",
     overlaysAlwaysOnTop = "bool",
-    showLettersTracker = "bool",
     enableSoundAlerts = "bool",
     alertOnEmpoweredSwitch = "bool",
     alertOnWrongNode = "bool",
@@ -202,24 +201,9 @@ function storage.LoadProgress()
         constants.XP_CAP
     )
     state.divination.capReached = safeGetBool(ns .. "divinationCapReached", false)
-    state.lettersCollapsed = safeGetBool(ns .. "lettersCollapsed", false)
 
     state.RecomputeAccruedXp("agility")
     state.RecomputeAccruedXp("divination")
-
-    local savedLetters = safeGetStructured(ns .. "letters")
-    if savedLetters ~= nil then
-        for i, letterState in ipairs(state.letters) do
-            local rec = savedLetters[letterState.id] or savedLetters[i]
-            if type(rec) == "table" then
-                letterState.obtained = rec.obtained == true
-                letterState.handedIn = rec.handedIn == true
-                if letterState.handedIn then
-                    letterState.obtained = true
-                end
-            end
-        end
-    end
     state.dirtyProgress = false
 end
 
@@ -241,17 +225,6 @@ function storage.SaveProgress()
     safeSetBool(ns .. "agilityCapReached", state.agility.capReached == true)
     safeSetFloat(ns .. "divinationBaselineXp", divTotal)
     safeSetBool(ns .. "divinationCapReached", state.divination.capReached == true)
-    safeSetBool(ns .. "lettersCollapsed", state.lettersCollapsed == true)
-
-    -- Store strictly primitive Lua tables (never Proxy usertypes).
-    local lettersTable = {}
-    for _, entry in ipairs(state.letters) do
-        lettersTable[entry.id] = {
-            obtained = entry.obtained == true,
-            handedIn = entry.handedIn == true,
-        }
-    end
-    safeSetStructured(ns .. "letters", lettersTable)
     state.dirtyProgress = false
 end
 

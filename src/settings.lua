@@ -218,7 +218,6 @@ function settings.Build(event)
         { label = "Enable Mining (Dark Animica)", key = "enableMining" },
         { label = "Show 3D World Overlays", key = "showWorldOverlays" },
         { label = "Overlays Always On Top", key = "overlaysAlwaysOnTop" },
-        { label = "Show Sentient Letters tracker", key = "showLettersTracker" },
         { label = "Always Show HUD (reposition)", key = "alwaysShowHud" },
     }
     for idx, item in ipairs(leftChecks) do

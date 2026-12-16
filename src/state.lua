@@ -34,21 +34,6 @@ local function makeSkillState()
     }
 end
 
-local function makeLettersState()
-    local list = {}
-    for i, letterDef in ipairs(constants.SENTIENT_LETTERS) do
-        list[i] = {
-            index = letterDef.index,
-            id = letterDef.id,
-            short = letterDef.short,
-            name = letterDef.name,
-            obtained = false,
-            handedIn = false,
-        }
-    end
-    return list
-end
-
 local function initData()
     state.nowSeconds = 0
     state.trackingNamespace = "default:"
@@ -97,9 +82,6 @@ local function initData()
     state.mining.activeRockertunityKeys = {}
     state.mining.onRock = false
     state.mining.lastActivityTime = nil
-
-    state.letters = makeLettersState()
-    state.lettersCollapsed = false
 end
 
 initData()
@@ -292,45 +274,6 @@ function state.GetMetrics(skillKey)
         etaSeconds = etaSeconds,
         capReached = sk.capReached == true,
     }
-end
-
-function state.SetLetterStatus(index, obtained, handedIn)
-    local entry = state.letters[index]
-    if entry == nil then
-        return false
-    end
-    local prevObtained = entry.obtained
-    local prevHandedIn = entry.handedIn
-    if obtained ~= nil then
-        entry.obtained = obtained == true
-    end
-    if handedIn ~= nil then
-        entry.handedIn = handedIn == true
-        if entry.handedIn then
-            entry.obtained = true
-        end
-    end
-    if entry.obtained ~= prevObtained or entry.handedIn ~= prevHandedIn then
-        state.dirtyProgress = true
-        state.Emit("LETTERS_CHANGED", { index = index, entry = entry })
-        state.Emit("STATE_UPDATED", { reason = "letters" })
-        return true
-    end
-    return false
-end
-
-function state.CycleLetterStatus(index)
-    local entry = state.letters[index]
-    if entry == nil then
-        return
-    end
-    if not entry.obtained and not entry.handedIn then
-        state.SetLetterStatus(index, true, false)
-    elseif entry.obtained and not entry.handedIn then
-        state.SetLetterStatus(index, true, true)
-    else
-        state.SetLetterStatus(index, false, false)
-    end
 end
 
 return state
